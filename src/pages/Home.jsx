@@ -16,6 +16,7 @@ const TILES = [
   { to: '/names', icon: 'crown', label: 'أسماء الله الحسنى', desc: '٩٩ اسمًا مع معانيها', cls: 'green' },
   { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث', desc: 'أحاديث صحيحة مخرّجة', cls: '' },
   { to: '/game', icon: 'game', label: 'رحلة النور', desc: 'لعبة تعليمية: تعلّم واكتشف', cls: 'green' },
+  { to: '/studio', icon: 'studio', label: 'الاستديو', desc: 'تصميم ومستندات بأسلوب احترافي', cls: '' },
   { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: '' },
 ]
 
