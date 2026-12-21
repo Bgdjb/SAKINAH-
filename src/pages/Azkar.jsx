@@ -1,12 +1,32 @@
 import React, { useEffect, useState } from 'react'
 import { loadJSON } from '../lib/data.js'
+import { playAyah, speak, stopVoice, parseAyah, RECITERS, DEFAULT_RECITER } from '../lib/voice.js'
 import Icon from '../components/Icon.jsx'
 
 const CAT_COLORS = ['', 'green', 'gold', 'blue']
 
-function Item({ item, color }) {
+function Item({ item, color, reciter, summary }) {
   const [count, setCount] = useState(0)
   const [pop, setPop] = useState(false)
+  const [listen, setListen] = useState(false)
+  const [mode, setMode] = useState('full') // full | brief
+
+  const doListen = async () => {
+    if (listen) { stopVoice(); setListen(false); return }
+    setListen(true)
+    const ref = parseAyah(item.source)
+    const done = () => setListen(false)
+    if (ref) {
+      await playAyah(ref.s, ref.a, reciter, {
+        onEnd: done,
+        onError: () => speak(item.text, { onEnd: done, onError: done }),
+      })
+    } else {
+      speak(item.text, { onEnd: done, onError: done })
+    }
+  }
+
+  const brief = item.virtue || item.note || summary || ''
   const target = item.count || 1
   const done = count >= target
 
@@ -28,7 +48,26 @@ function Item({ item, color }) {
 
   return (
     <div className={'card ' + (done ? 'card-green' : color === 'gold' ? 'card-gold' : '')} style={{ padding: '18px 20px' }}>
-      <div className="quran-text" style={{ fontSize: 20, lineHeight: 2.3, textAlign: 'justify' }}>{item.text}</div>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
+        <button className="btn" style={{ padding: '6px 13px', fontSize: 13 }} onClick={doListen}>
+          {listen ? '■ إيقاف' : '🔊 استماع'}
+        </button>
+        <button className="btn btn-ghost" style={{ padding: '6px 13px', fontSize: 13 }}
+          onClick={() => setMode(mode === 'full' ? 'brief' : 'full')}>
+          {mode === 'full' ? '⚡ عرض الخلاصة' : '📜 عرض النص الكامل'}
+        </button>
+      </div>
+      {mode === 'full' ? (
+        <div className="quran-text" style={{ fontSize: 20, lineHeight: 2.3, textAlign: 'justify' }}>{item.text}</div>
+      ) : (
+        <div style={{ fontSize: 15.5, lineHeight: 2.1 }}>
+          {brief ? (
+            <><b style={{ color: 'var(--green)' }}>الخلاصة:</b> {brief}</>
+          ) : (
+            <span style={{ color: 'var(--muted)' }}>لا توجد خلاصة مختصرة لهذا الذكر — النص الكامل هو الأثر المأثور، ومصدره مذكور أدناه.</span>
+          )}
+        </div>
+      )}
       <div className="dz-wrap">
         <button
           className={'dz-ring' + (done ? ' done' : '') + (pop ? ' pop' : '')}
@@ -76,8 +115,10 @@ export default function Azkar() {
   const [cat, setCat] = useState(null)
   const [showAll, setShowAll] = useState(false)
   const [search, setSearch] = useState('')
+  const [reciter, setReciter] = useState(DEFAULT_RECITER)
 
   useEffect(() => { loadJSON('azkar').then(setData).catch(() => {}) }, [])
+  useEffect(() => () => stopVoice(), [])
 
   const allItems = data ? data.categories.flatMap((c) => c.items.map((i) => ({ ...i, cat: c.title }))) : []
   const filtered = search
@@ -90,7 +131,8 @@ export default function Azkar() {
     const items = filtered.length > 0 ? filtered : allItems
     return (
       <div>
-        <PageHead title="الأذكار" desc={data.note} onBack={search || showAll ? () => { setShowAll(false); setSearch('') } : null} />
+        <PageHead title="الأذكار" desc={data.note} onBack={search || showAll ? () => { setShowAll(false); setSearch('') } : null}
+          extra={<ReciterPick reciter={reciter} setReciter={setReciter} />} />
         <div className="card" style={{ padding: 12, marginBottom: 14 }}>
           <input className="input" placeholder="🔍 ابحث في جميع الأذكار..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
@@ -101,7 +143,7 @@ export default function Azkar() {
           {items.map((it, i) => (
             <div key={i}>
               <div className="chip chip-gold" style={{ marginBottom: 8 }}>{it.cat}</div>
-              <Item item={it} />
+              <Item item={it} reciter={reciter} summary={it.cat} />
             </div>
           ))}
         </div>
@@ -113,9 +155,10 @@ export default function Azkar() {
   if (active) {
     return (
       <div>
-        <PageHead title={active.title} desc={active.desc} onBack={() => setCat(null)} />
+        <PageHead title={active.title} desc={active.desc} onBack={() => setCat(null)}
+          extra={<ReciterPick reciter={reciter} setReciter={setReciter} />} />
         <div style={{ display: 'grid', gap: 12 }}>
-          {active.items.map((it, i) => <Item key={i} item={it} />)}
+          {active.items.map((it, i) => <Item key={i} item={it} reciter={reciter} summary={active.desc} />)}
         </div>
         <div className="card" style={{ marginTop: 16, padding: 14, textAlign: 'center', fontSize: 13, color: 'var(--muted)' }}>
           مجموع تكرارات هذه الأذكار: <b style={{ color: 'var(--gold)' }}>
@@ -128,7 +171,7 @@ export default function Azkar() {
 
   return (
     <div>
-      <PageHead title="الأذكار" desc={data.note} />
+      <PageHead title="الأذكار" desc={data.note} extra={<ReciterPick reciter={reciter} setReciter={setReciter} />} />
       <div className="grid-3">
         {data.categories.map((c, i) => (
           <div key={c.id} className="tile" style={{ cursor: 'pointer' }} onClick={() => setCat(c.id)}>
@@ -144,6 +187,18 @@ export default function Azkar() {
         </div>
       </div>
     </div>
+  )
+}
+
+export function ReciterPick({ reciter, setReciter }) {
+  return (
+    <label style={{ display: 'flex', gap: 7, alignItems: 'center', fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>
+      🔊 القارئ
+      <select className="input" style={{ padding: '7px 10px', fontSize: 13, width: 190 }}
+        value={reciter} onChange={(e) => setReciter(e.target.value)}>
+        {RECITERS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+      </select>
+    </label>
   )
 }
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { loadJSON, searchQuran } from '../lib/data.js'
+import { loadJSON, searchQuran, BASE_URL } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
 
 /* مساعد سكينة: يبحث في المحتوى الموثّق للتطبيق فقط — لا يخترع إجابات. */
@@ -55,8 +55,10 @@ export default function Assistant() {
   return (
     <div style={{ maxWidth: 760, margin: '0 auto', paddingBottom: 120 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 6 }}>
+        <img src={`${BASE_URL}img/ask-avatar.png`} alt="" width={44} height={44}
+          style={{ borderRadius: 13, boxShadow: '0 4px 14px rgba(0,0,0,.25)' }} />
         <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0, display: 'flex', gap: 9, alignItems: 'center' }}>
-          <Icon name="spark" /> اسأل سكينة
+          اسأل سكينة
         </h2>
         <span className="chip chip-gold">بحث ذكي موثّق</span>
       </div>

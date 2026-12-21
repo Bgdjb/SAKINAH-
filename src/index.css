@@ -623,3 +623,70 @@ select.input { cursor: pointer; }
 .st-chip:hover { border-color: var(--border); background: var(--surface-3); }
 .st-chip.on, .st-chip:disabled { background: linear-gradient(135deg, rgba(216,179,91,.22), rgba(53,185,127,.16)); border-color: var(--gold); color: var(--gold-2); }
 .st-chip:disabled { opacity: .55; cursor: default; }
+
+/* ===== تنظيم القوائم (مجموعات جانبية + شاشة المزيد) ===== */
+.nav-group {
+  font-size: 11.5px; font-weight: 800; color: var(--gold);
+  letter-spacing: .4px; padding: 14px 10px 6px; opacity: .95;
+  position: sticky; top: 0; background: linear-gradient(to bottom, var(--bg) 75%, transparent);
+  z-index: 2;
+}
+.side .nav-group:first-child { padding-top: 4px; }
+
+/* ===== حركة الأقسام: دخول متتابع + تفاعلات ===== */
+@keyframes tileIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.tile-anim { animation: tileIn .5s cubic-bezier(.2, .85, .3, 1) both; }
+.tile { transition: transform .18s cubic-bezier(.2, .85, .3, 1), box-shadow .18s, border-color .18s; }
+.tile:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 10px 24px rgba(0, 0, 0, .18); }
+.tile:hover .tile-ico { transform: scale(1.12) rotate(-4deg); }
+.tile-ico { transition: transform .25s cubic-bezier(.2, .85, .3, 1); }
+.tile:active { transform: scale(.96); }
+.nav-item { transition: background .16s, transform .16s, border-color .16s; }
+.nav-item:hover { transform: translateX(-3px); }
+.nav-item:active { transform: scale(.97); }
+
+/* ===== بطاقة الأذان العائمة (بث المسجد النبوي) ===== */
+.adhan-overlay {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  background: rgba(5, 10, 18, .62); backdrop-filter: blur(5px); animation: fadeUp .3s ease both;
+}
+.adhan-overlay-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  padding: 20px 26px; display: grid; gap: 8px; justify-items: center; max-width: 92vw;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45); animation: tileIn .4s cubic-bezier(.2, .85, .3, 1) both;
+}
+.yt-wrap { background: #000; }
+
+/* ===== فن الإيقاع: شعار الرئيسية + أقواس المسجد ===== */
+.hero { position: relative; overflow: hidden; }
+.hero-art {
+  position: absolute; inset: 0; background-size: cover; background-position: center;
+  opacity: .16; mask-image: linear-gradient(to left, #000 15%, transparent 85%);
+  -webkit-mask-image: linear-gradient(to left, #000 15%, transparent 85%);
+  pointer-events: none; animation: heroDrift 26s ease-in-out infinite alternate;
+}
+@keyframes heroDrift { from { transform: scale(1.02) translateX(0); } to { transform: scale(1.08) translateX(-2%); } }
+
+/* زخرفة أقواس في ترويسات الصفحات */
+.arch-strip {
+  height: 46px; margin: -2px 0 14px; border-radius: 14px; overflow: hidden; position: relative;
+  background:
+    radial-gradient(14px 16px at 18px 46px, transparent 12px, var(--gold-soft, rgba(216,179,91,.25)) 13px, transparent 15px) 0 0 / 48px 46px repeat-x,
+    linear-gradient(180deg, rgba(216, 179, 91, .16), rgba(53, 185, 127, .08));
+  border: 1px solid var(--border-soft);
+}
+.arch-strip::after {
+  content: '۞'; position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--gold); font-size: 18px; opacity: .8; text-shadow: 0 1px 6px rgba(0,0,0,.3);
+}
+
+/* ===== بحث مشترك ===== */
+.search-bar { position: relative; margin-bottom: 14px; }
+.search-bar .input { padding-inline-start: 40px; }
+.search-bar > svg, .search-bar > .s-ico {
+  position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); pointer-events: none;
+}
+
+.tile-ico.gold { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }

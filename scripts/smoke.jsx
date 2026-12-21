@@ -8,7 +8,7 @@ import App from '../src/App.jsx'
 
 const routes = [
   '/', '/quran', '/quran/1', '/quran/2', '/azkar', '/duas', '/adhan',
-  '/prayer', '/mosques', '/qibla', '/names', '/virtues', '/hadith', '/fatwa', '/guide', '/assistant', '/tasbih', '/game', '/settings',
+  '/prayer', '/mosques', '/qibla', '/names', '/virtues', '/hadith', '/fatwa', '/guide', '/assistant', '/tour360', '/download', '/tasbih', '/game', '/settings',
 ]
 
 let failed = 0

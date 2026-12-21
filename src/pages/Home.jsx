@@ -2,25 +2,43 @@ import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { usePrayer } from '../prayer-context.jsx'
 import { useStore } from '../store.jsx'
-import { loadJSON, getQuran } from '../lib/data.js'
+import { loadJSON, getQuran, BASE_URL } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
 
-const TILES = [
-  { to: '/quran', icon: 'quran', label: 'المصحف الشريف', desc: 'بشكله وتشكيله و٤٠ قارئًا', cls: '' },
-  { to: '/azkar', icon: 'azkar', label: 'الأذكار', desc: 'صباح ومساء وصلاة...', cls: 'green' },
-  { to: '/duas', icon: 'duas', label: 'الأدعية', desc: 'قرآنية ونبوية بالدليل', cls: '' },
-  { to: '/adhan', icon: 'adhan', label: 'الأذانات', desc: '٢٦ أذانًا بصوت شيوخ', cls: 'green' },
-  { to: '/prayer', icon: 'clock', label: 'مواقيت الصلاة', desc: 'مع العدّاد التنازلي', cls: '' },
-  { to: '/mosques', icon: 'mosque', label: 'أقرب المساجد', desc: 'حول موقعك مباشرة', cls: 'green' },
-  { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة', desc: 'بوصلة دقيقة', cls: '' },
-  { to: '/names', icon: 'crown', label: 'أسماء الله الحسنى', desc: '٩٩ اسمًا مع معانيها', cls: 'green' },
-  { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث', desc: 'أحاديث صحيحة مخرّجة', cls: '' },
-  { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح', desc: 'البخاري ومسلم كاملًا', cls: 'green' },
-  { to: '/fatwa', icon: 'fatwa', label: 'الفتاوى', desc: 'مختارات موثّقة بأرقامها', cls: '' },
-  { to: '/guide', icon: 'guide', label: 'دليل العبادة', desc: 'وضوء وصلاة بخطوات متحركة', cls: 'green' },
-  { to: '/assistant', icon: 'spark', label: 'اسأل سكينة', desc: 'بحث ذكي في المحتوى الموثّق', cls: '' },
-  { to: '/game', icon: 'game', label: 'رحلة النور', desc: 'لعبة تعليمية: تعلّم واكتشف', cls: 'green' },
-  { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: '' },
+const SECTIONS = [
+  {
+    title: 'العبادات', tiles: [
+      { to: '/prayer', icon: 'clock', label: 'مواقيت الصلاة', desc: 'مع العدّاد التنازلي', cls: '' },
+      { to: '/adhan', icon: 'adhan', label: 'الأذانات', desc: '٢٧ أذانًا بصوت شيوخ', cls: 'green' },
+      { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة', desc: 'بوصلة دقيقة', cls: '' },
+      { to: '/mosques', icon: 'mosque', label: 'أقرب المساجد', desc: 'خريطة ومسافة حولك', cls: 'green' },
+      { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: '' },
+      { to: '/guide', icon: 'guide', label: 'دليل العبادة', desc: 'وضوء وصلاة بخطوات متحركة', cls: 'green' },
+    ],
+  },
+  {
+    title: 'القرآن والذكر', tiles: [
+      { to: '/quran', icon: 'quran', label: 'المصحف الشريف', desc: 'بشكله وتشكيله و٤٠ قارئًا', cls: '' },
+      { to: '/azkar', icon: 'azkar', label: 'الأذكار', desc: 'صباح ومساء وصلاة...', cls: 'green' },
+      { to: '/duas', icon: 'duas', label: 'الأدعية', desc: 'قرآنية ونبوية بالدليل', cls: '' },
+    ],
+  },
+  {
+    title: 'المعرفة والتوثيق', tiles: [
+      { to: '/names', icon: 'crown', label: 'أسماء الله الحسنى', desc: '٩٩ اسمًا مع معانيها', cls: 'green' },
+      { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث', desc: 'أحاديث صحيحة مخرّجة', cls: '' },
+      { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح', desc: 'البخاري ومسلم كاملًا', cls: 'green' },
+      { to: '/fatwa', icon: 'fatwa', label: 'الفتاوى', desc: 'مختارات موثّقة بأرقامها', cls: '' },
+      { to: '/assistant', icon: 'spark', label: 'اسأل سكينة', desc: 'بحث ذكي في المحتوى الموثّق', cls: 'green' },
+    ],
+  },
+  {
+    title: 'استكشف', tiles: [
+      { to: '/tour360', icon: 'camera', label: 'جولات٣٦٠', desc: 'الحرم المكي والمدني', cls: '' },
+      { to: '/download', icon: 'download', label: 'مركز التحميل', desc: 'احفظ المحتوى على جهازك', cls: 'green' },
+      { to: '/game', icon: 'game', label: 'رحلة النور', desc: 'لعبة تعليمية: تعلّم واكتشف', cls: '' },
+    ],
+  },
 ]
 
 function dayIndex() {
@@ -95,6 +113,7 @@ export default function Home() {
 
       {/* next prayer hero */}
       <div className="hero">
+        <div className="hero-art" style={{ backgroundImage: `url(${BASE_URL}img/hero-home.jpg)` }} aria-hidden />
         <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ color: 'var(--muted)', fontWeight: 700, fontSize: 14, marginBottom: 6 }}>
@@ -148,17 +167,21 @@ export default function Home() {
         </>
       )}
 
-      {/* quick tiles */}
-      <div className="section-title">أقسام التطبيق</div>
-      <div className="grid-4">
-        {TILES.map((t) => (
-          <Link key={t.to} to={t.to} className="tile">
-            <div className={'tile-ico ' + t.cls}><Icon name={t.icon} /></div>
-            <b style={{ fontSize: 14.5 }}>{t.label}</b>
-            <span style={{ fontSize: 12, color: 'var(--muted)' }}>{t.desc}</span>
-          </Link>
-        ))}
-      </div>
+      {/* quick tiles — مجمّعة بالأقسام */}
+      {SECTIONS.map((sec, si) => (
+        <div key={sec.title}>
+          <div className="section-title">{sec.title}</div>
+          <div className="grid-4" style={{ marginBottom: 6 }}>
+            {sec.tiles.map((t, i) => (
+              <Link key={t.to} to={t.to} className="tile tile-anim" style={{ animationDelay: `${(i * 0.05 + si * 0.08).toFixed(2)}s` }}>
+                <div className={'tile-ico ' + t.cls}><Icon name={t.icon} /></div>
+                <b style={{ fontSize: 14.5 }}>{t.label}</b>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>{t.desc}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ))}
 
       {/* daily ayah */}
       <div className="section-title">آية اليوم</div>

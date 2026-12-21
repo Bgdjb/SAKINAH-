@@ -5,3 +5,4 @@ dist/
 scripts/_client_smoke.cjs
 scripts/_*.cjs
 *.zip
+image-search/

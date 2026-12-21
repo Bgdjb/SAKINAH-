@@ -1,13 +1,27 @@
 import React, { useEffect, useState } from 'react'
 import { loadJSON } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
-import { PageHead } from './Azkar.jsx'
+import { PageHead, ReciterPick } from './Azkar.jsx'
+import { playAyah, speak, stopVoice, parseAyah, RECITERS, DEFAULT_RECITER } from '../lib/voice.js'
 
 export default function Duas() {
   const [data, setData] = useState(null)
   const [search, setSearch] = useState('')
+  const [reciter, setReciter] = useState(DEFAULT_RECITER)
+  const [playingKey, setPlayingKey] = useState(null)
 
   useEffect(() => { loadJSON('duas').then(setData).catch(() => {}) }, [])
+  useEffect(() => () => stopVoice(), [])
+
+  const listen = async (key, ref, text) => {
+    if (playingKey === key) { stopVoice(); setPlayingKey(null); return }
+    stopVoice()
+    setPlayingKey(key)
+    const done = () => setPlayingKey(null)
+    const ayah = parseAyah(ref)
+    if (ayah) await playAyah(ayah.s, ayah.a, reciter, { onEnd: done, onError: () => speak(text, { onEnd: done, onError: done }) })
+    else speak(text, { onEnd: done, onError: done })
+  }
 
   if (!data) return <div className="skeleton" style={{ height: 500 }} />
 
@@ -19,7 +33,7 @@ export default function Duas() {
 
   return (
     <div>
-      <PageHead title="الأدعية" desc="أدعية قرآنية ونبوية — نصها كما ورد، ومصدرها مذكور تحت كل دعاء." />
+      <PageHead title="الأدعية" desc="أدعية قرآنية ونبوية — نصها كما ورد، ومصدرها مذكور تحت كل دعاء. استمع بالآيات بصوت مشاهير القراء، وباقي الأدعية بقراءة آلية من جهازك." extra={<ReciterPick reciter={reciter} setReciter={setReciter} />} />
       <div className="card" style={{ padding: 12, marginBottom: 16 }}>
         <input className="input" placeholder="🔍 ابحث في الأدعية..." value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
@@ -39,7 +53,13 @@ export default function Duas() {
             <div style={{ display: 'grid', gap: 12 }}>
               {items.map((it, i) => (
                 <div key={i} className="card" style={{ padding: '20px 24px' }}>
-                  <b style={{ color: 'var(--green)', fontSize: 15 }}>{it.title}</b>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <b style={{ color: 'var(--green)', fontSize: 15, flex: 1 }}>{it.title}</b>
+                    <button className="btn" style={{ padding: '6px 13px', fontSize: 13 }}
+                      onClick={() => listen(`${g.id}-${i}`, it.ref, it.text)}>
+                      {playingKey === `${g.id}-${i}` ? '■ إيقاف' : '🔊 استماع'}
+                    </button>
+                  </div>
                   <div className="quote" style={{ fontSize: 20, lineHeight: 2.3, textAlign: 'justify', margin: '10px 0' }}>
                     {it.text}
                   </div>

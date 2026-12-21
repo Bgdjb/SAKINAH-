@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { loadJSON } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
 import { PageHead } from './Azkar.jsx'
+import { BASE_URL } from '../lib/data.js'
 
 const TYPE_LABEL = { hadith: 'حديث شريف', quran: 'آية قرآنية' }
 
@@ -22,6 +23,13 @@ export default function Virtues() {
 
   return (
     <div>
+      <div style={{ height: 130, borderRadius: 16, overflow: 'hidden', marginBottom: 16, position: 'relative',
+        backgroundImage: `url(${BASE_URL}img/knowledge.jpg)`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to left, rgba(6,14,10,.15), rgba(6,14,10,.72))' }} />
+        <b style={{ position: 'absolute', insetInlineStart: 18, bottom: 14, color: '#fff', fontSize: 18, textShadow: '0 2px 8px rgba(0,0,0,.5)' }}>
+          📚 علمٌ موثّق بمصادرِه
+        </b>
+      </div>
       <PageHead title="الفضائل والأحاديث" desc={data.note} />
 
       <div className="filter-tabs" style={{ marginBottom: 18 }}>

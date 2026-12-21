@@ -11,6 +11,8 @@ export default function Quran() {
   const nav = useNavigate()
   const [data, setData] = useState(null)
   const [tab, setTab] = useState(surah ? 'read' : 'list')
+  const [view, setView] = useState('surah') // 'surah' | 'juz'
+  const chaptersName = (id) => (data ? data.chapters[id - 1]?.name || `سورة ${id}` : '…')
   const [query, setQuery] = useState('')
   const [results, setResults] = useState(null)
   const [tafsir, setTafsir] = useState(null)
@@ -192,33 +194,125 @@ export default function Quran() {
             </div>
           ) : (
             <>
+              {/* آخر قراءة */}
+              {settings.lastRead && (
+                <div className="card card-gold" style={{ padding: '13px 16px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 14 }}>
+                  <span style={{ fontSize: 22 }}>📖</span>
+                  <div style={{ flex: 1, minWidth: 170 }}>
+                    <b style={{ fontSize: 14.5 }}>
+                      آخر قراءة: سورة {chaptersName(settings.lastRead.s)} — الآية {settings.lastRead.a}
+                    </b>
+                    <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600, marginTop: 2 }}>محفوظة تلقائيًا على جهازك</div>
+                  </div>
+                  <button className="btn btn-green" style={{ padding: '9px 15px', fontSize: 13.5 }}
+                    onClick={() => nav(`/quran/${settings.lastRead.s}?ayah=${settings.lastRead.a}`)}>
+                    متابعة <Icon name="chevL" size={15} />
+                  </button>
+                </div>
+              )}
+
+              {/* المختارات */}
+              <div className="section-title" style={{ marginTop: 0 }}>
+                المختارات
+                <span style={{ color: 'var(--muted)', fontSize: 12.5, fontWeight: 700, marginRight: 8 }}>
+                  {settings.favorites.length ? `${settings.favorites.length} سورة` : 'اضغط ★ في أي سورة لإضافتها هنا'}
+                </span>
+              </div>
+              {settings.favorites.length > 0 && (
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                  {settings.favorites.map((fid) => (
+                    <button key={fid} className="chip chip-gold" style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
+                      onClick={() => nav(`/quran/${fid}`)}>
+                      <Icon name="bookmark" size={13} /> {chaptersName(fid)}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {settings.bookmarks.length > 0 && (
-                <div style={{ marginBottom: 16 }}>
-                  <div className="section-title" style={{ marginTop: 0 }}>العلامات المرجعية</div>
+                <div style={{ margin: '10px 0 4px' }}>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {settings.bookmarks.map((b, i) => (
-                      <Link key={i} to={`/quran/${b.s}?ayah=${b.a}`} className="chip chip-gold" style={{ textDecoration: 'none' }}>
-                        <Icon name="bookmark" size={13} /> {data?.chapters[b.s - 1]?.name} : {b.a}
+                      <Link key={i} to={`/quran/${b.s}?ayah=${b.a}`} className="chip" style={{ textDecoration: 'none' }}>
+                        <Icon name="bookmark" size={13} /> {chaptersName(b.s)} : {b.a}
                       </Link>
                     ))}
                   </div>
                 </div>
               )}
-              <div style={{ display: 'grid', gap: 9 }}>
-                {(data?.chapters || Array.from({ length: 114 }, (_, i) => ({ id: i + 1, name: '...', total_verses: 0, type: '' }))).map((c, i) => (
-                  <Link key={c.id} to={`/quran/${c.id}`} className="list-row">
-                    <div className="num-badge"><span>{c.id}</span></div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 800, fontSize: 16.5, fontFamily: 'var(--font-quran)' }}>{c.name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600, marginTop: 2 }}>
-                        {c.transliteration} · {c.type === 'meccan' ? 'مكية' : 'مدنية'} · {c.total_verses} آية
-                      </div>
-                    </div>
-                    <Icon name="chevL" size={18} style={{ color: 'var(--muted)' }} />
-                  </Link>
+
+              {/* تبويبات: السور / الأجزاء */}
+              <div className="filter-tabs" style={{ margin: '14px 0 12px' }}>
+                {[['surah', 'السور'], ['juz', 'الأجزاء']].map(([v, l]) => (
+                  <button key={v} className={'filter-tab' + (view === v ? ' active' : '')} onClick={() => setView(v)}>{l}</button>
                 ))}
-                {!data && <div className="skeleton" style={{ height: 400 }} />}
+                <div style={{ flex: 1 }} />
+                <span style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 700, alignSelf: 'center' }}>
+                  {data ? `${data.chapters.length} سورة ·30 جزءًا ·604 صفحة` : ''}
+                </span>
               </div>
+
+              {view === 'surah' ? (
+                <div style={{ display: 'grid', gap: 9 }}>
+                  {(data?.chapters || Array.from({ length: 114 }, (_, i) => ({ id: i + 1, name: '...', total_verses: 0, type: '' }))).map((c) => {
+                    const fav = settings.favorites.includes(c.id)
+                    const page = data ? pageOfAyah(data.parts, globalId(data.offsets, c.id, 1)) : 0
+                    const active = player.highlight?.s === c.id
+                    return (
+                      <div key={c.id} className="list-row" style={{ cursor: 'pointer' }} onClick={() => nav(`/quran/${c.id}`)}>
+                        <div className="num-badge"><span>{c.id}</span></div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontWeight: 800, fontSize: 16.5, fontFamily: 'var(--font-quran)' }}>{c.name}</div>
+                          <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600, marginTop: 2 }}>
+                            {page ? `صفحة ${page} · ` : ''}{c.type === 'meccan' ? 'مكية' : 'مدنية'} · {c.total_verses} آية
+                          </div>
+                        </div>
+                        <button className="btn btn-icon btn-ghost" title={fav ? 'إزالة من المختارات' : 'أضف إلى المختارات'}
+                          style={{ color: fav ? 'var(--gold)' : 'var(--muted)', fontSize: 17 }}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            set({ favorites: fav ? settings.favorites.filter((x) => x !== c.id) : [...settings.favorites, c.id] })
+                          }}>
+                          {fav ? '★' : '☆'}
+                        </button>
+                        <button className="play-fab" style={{ width: 38, height: 38 }}
+                          title="تشغيل السورة"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            if (active && player.isPlaying) { player.toggle() } else { player.play(c.id, 1) }
+                          }}>
+                          <Icon name={active && player.isPlaying ? 'pause' : 'play'} size={15} />
+                        </button>
+                      </div>
+                    )
+                  })}
+                  {!data && <div className="skeleton" style={{ height: 400 }} />}
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gap: 9 }}>
+                  {data && Array.from({ length: 30 }, (_, j) => {
+                    const juz = j + 1
+                    const startGid = data.parts.juz[juz]
+                    let sc = 1
+                    for (let x = 114; x >= 1; x--) { if ((data.offsets[String(x)] ?? 0) < startGid) { sc = x; break } }
+                    const ayah = startGid - (data.offsets[String(sc)] ?? 0)
+                    return (
+                      <div key={juz} className="list-row" style={{ cursor: 'pointer' }}
+                        onClick={() => nav(`/quran/${sc}?ayah=${ayah}`)}>
+                        <div className="num-badge"><span>{juz}</span></div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontWeight: 800, fontSize: 16 }}>الجزء {juz}</div>
+                          <div style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 600, marginTop: 2 }}>
+                            يبدأ من سورة {chaptersName(sc)} — الآية {ayah}
+                          </div>
+                        </div>
+                        <Icon name="chevL" size={18} style={{ color: 'var(--muted)' }} />
+                      </div>
+                    )
+                  })}
+                  {!data && <div className="skeleton" style={{ height: 400 }} />}
+                </div>
+              )}
             </>
           )}
         </>

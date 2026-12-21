@@ -43,10 +43,22 @@ export default function Fatwa() {
         {data.note}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-        {topics.map((t) => (
-          <button key={t} className={'st-chip ' + (topic === t ? 'on' : '')} onClick={() => setTopic(t)}>{t}</button>
-        ))}
+      <div className="grid-4" style={{ marginBottom: 16 }}>
+        {topics.map((t, i) => {
+          const ic = t === 'الكل' ? 'grid' : t.includes('صلاة') ? 'pray' : t.includes('صيام') ? 'moon'
+            : t.includes('زكاة') ? 'zakat' : t.includes('ربا') ? 'percent' : 'fatwa'
+          const n = t === 'الكل' ? data.fatwas.length : data.fatwas.filter((f) => f.topic === t).length
+          const on = topic === t
+          return (
+            <button key={t} className="tile tile-anim" style={{ animationDelay: `${i * 0.05}s`, cursor: 'pointer',
+              borderColor: on ? 'var(--gold)' : undefined, background: on ? 'linear-gradient(135deg, rgba(216,179,91,.18), rgba(53,185,127,.12))' : undefined }}
+              onClick={() => setTopic(t)}>
+              <div className={'tile-ico ' + (on ? 'gold' : '')}><Icon name={ic} /></div>
+              <b style={{ fontSize: 14 }}>{t}</b>
+              <span style={{ fontSize: 12, color: 'var(--muted)' }}>{n} فتوى</span>
+            </button>
+          )
+        })}
       </div>
 
       {list.length === 0 && (

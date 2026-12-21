@@ -50,6 +50,26 @@ export default function Mosques() {
         }
       />
 
+      {center && (
+        <div className="card" style={{ padding: 0, overflow: 'hidden', marginBottom: 14, position: 'relative' }}>
+          <iframe
+            title="خريطة المساجد القريبة"
+            width="100%" height="300" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+            style={{ border: 0, display: 'block', minHeight: 260 }}
+            src={`https://www.openstreetmap.org/export/embed.html?bbox=${(() => {
+              const d = Math.max(radius, 1200) / 111000
+              const lonD = d / Math.max(0.2, Math.cos((center.lat * Math.PI) / 180))
+              return [center.lon - lonD, center.lat - d, center.lon + lonD, center.lat + d].map((x) => x.toFixed(5)).join('%2C')
+            })()}&layer=mapnik&marker=${center.lat}%2C${center.lon}`}
+          />
+          <a href={`https://www.openstreetmap.org/#map=15/${center.lat}/${center.lon}`} target="_blank" rel="noreferrer"
+            style={{ position: 'absolute', bottom: 8, insetInlineStart: 8, background: 'var(--surface)', border: '1px solid var(--border)',
+              borderRadius: 8, padding: '5px 11px', fontSize: 12, fontWeight: 700, color: 'var(--text)', textDecoration: 'none' }}>
+            فتح الخريطة الكاملة ↗
+          </a>
+        </div>
+      )}
+
       <div className="card" style={{ padding: 14, marginBottom: 16, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>نطاق البحث:</span>
         {[[1000, 'كم'], [3000, '٣ كم'], [5000, '٥ كم'], [10000, '١٠ كم']].map(([v, label]) => (

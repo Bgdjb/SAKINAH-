@@ -1,12 +1,23 @@
 [
  {
+  "id": "madinah-nabawi-qusas",
+  "file": "makkah-haram.mp3",
+  "youtube": "MzkQR4_QiZY",
+  "fallback": "makkah-haram.mp3",
+  "title": "أذان المغرب — المسجد النبوي",
+  "place": "المسجد النبوي — المدينة المنورة",
+  "muezzin": "المؤذن محمد بن مروان قصاص",
+  "tag": "haram",
+  "note": "بث صوتي من المسجد النبوي — يحتاج اتصالًا بالإنترنت، وعند التعذّر يُشغَّل الأذان المحلي البديل",
+  "isDefault": true
+ },
+ {
   "id": "makkah-haram",
   "file": "makkah-haram.mp3",
   "title": "أذان الحرم المكي",
   "place": "المسجد الحرام — مكة المكرمة",
   "muezzin": "الشيخ علي بن أحمد ملا — مُؤذن الحرم المكي",
-  "tag": "haram",
-  "isDefault": true
+  "tag": "haram"
  },
  {
   "id": "makkah-fajr",

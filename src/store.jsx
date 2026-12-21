@@ -12,11 +12,12 @@ const defaults = {
   method: 5,          // Egyptian General Authority of Survey
   school: 0,          // 0 = Shafi, 1 = Hanafi
   reciterId: 1,
-  adhanId: 'makkah-haram',
+  adhanId: 'madinah-nabawi-qusas', // الأذان الافتراضي الجديد: المسجد النبوي — محمد بن مروان قصاص
   autoAdhan: true,
   adhanAtPrayer: true,
   theme: 'dark',
   bookmarks: [],      // [{s, a}]
+  favorites: [],      // سور مختارة في فهرس القرآن [surahId]
   lastRead: { s: 1, a: 1 },
   tasbihTotal: 0,
 }
@@ -27,7 +28,13 @@ export function StoreProvider({ children }) {
   const [settings, setSettings] = useState(() => {
     try {
       const raw = localStorage.getItem(KEY)
-      if (raw) return { ...defaults, ...JSON.parse(raw) }
+      if (raw) {
+        const parsed = { ...defaults, ...JSON.parse(raw) }
+        // ترقية: الأذان الافتراضي القديم → أذان المسجد النبوي (قصاص) عند النشر
+        if (parsed.adhanId === 'makkah-haram') parsed.adhanId = defaults.adhanId
+        if (!Array.isArray(parsed.favorites)) parsed.favorites = []
+        return parsed
+      }
     } catch {}
     return defaults
   })

@@ -25,26 +25,47 @@ import Hadith from './pages/Hadith.jsx'
 import Fatwa from './pages/Fatwa.jsx'
 import Guide from './pages/Guide.jsx'
 import Assistant from './pages/Assistant.jsx'
+import Tour360 from './pages/Tour360.jsx'
+import DownloadPage from './pages/DownloadPage.jsx'
+import { mountYT } from './lib/yt.js'
 
-const NAV = [
-  { to: '/', icon: 'home', label: 'الرئيسية', end: true },
-  { to: '/quran', icon: 'quran', label: 'المصحف الشريف' },
-  { to: '/azkar', icon: 'azkar', label: 'الأذكار' },
-  { to: '/duas', icon: 'duas', label: 'الأدعية' },
-  { to: '/adhan', icon: 'adhan', label: 'الأذانات' },
-  { to: '/prayer', icon: 'clock', label: 'مواقيت الصلاة' },
-  { to: '/mosques', icon: 'mosque', label: 'أقرب المساجد' },
-  { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة' },
-  { to: '/names', icon: 'crown', label: 'أسماء الله الحسنى' },
-  { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث' },
-  { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح' },
-  { to: '/fatwa', icon: 'fatwa', label: 'الفتاوى' },
-  { to: '/guide', icon: 'guide', label: 'دليل العبادة' },
-  { to: '/assistant', icon: 'spark', label: 'اسأل سكينة' },
-  { to: '/game', icon: 'game', label: 'رحلة النور' },
-  { to: '/tasbih', icon: 'beads', label: 'السبحة الإلكترونية' },
-  { to: '/settings', icon: 'gear', label: 'الإعدادات' },
+const NAV_GROUPS = [
+  {
+    title: 'العبادات', items: [
+      { to: '/prayer', icon: 'clock', label: 'مواقيت الصلاة' },
+      { to: '/adhan', icon: 'adhan', label: 'الأذانات' },
+      { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة' },
+      { to: '/mosques', icon: 'mosque', label: 'أقرب المساجد' },
+      { to: '/tasbih', icon: 'beads', label: 'السبحة الإلكترونية' },
+      { to: '/guide', icon: 'guide', label: 'دليل العبادة' },
+    ],
+  },
+  {
+    title: 'القرآن والذكر', items: [
+      { to: '/quran', icon: 'quran', label: 'المصحف الشريف' },
+      { to: '/azkar', icon: 'azkar', label: 'الأذكار' },
+      { to: '/duas', icon: 'duas', label: 'الأدعية' },
+    ],
+  },
+  {
+    title: 'المعرفة والتوثيق', items: [
+      { to: '/names', icon: 'crown', label: 'أسماء الله الحسنى' },
+      { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث' },
+      { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح' },
+      { to: '/fatwa', icon: 'fatwa', label: 'الفتاوى' },
+      { to: '/assistant', icon: 'spark', label: 'اسأل سكينة' },
+    ],
+  },
+  {
+    title: 'استكشف والأدوات', items: [
+      { to: '/tour360', icon: 'camera', label: 'جولات360' },
+      { to: '/download', icon: 'download', label: 'مركز التحميل' },
+      { to: '/game', icon: 'game', label: 'رحلة النور' },
+      { to: '/settings', icon: 'gear', label: 'الإعدادات' },
+    ],
+  },
 ]
+const NAV = NAV_GROUPS.flatMap((g) => g.items)
 
 const BOTTOM = [
   { to: '/', icon: 'home', label: 'الرئيسية', end: true },
@@ -57,7 +78,26 @@ function AdhanEngine() {
   const { settings } = useStore()
   const prayer = usePrayer()
   const [pending, setPending] = useState(null)
+  const [active, setActive] = useState(null)   // {prayer, adhan, mode: 'audio' | 'yt'}
+  const [note, setNote] = useState('')
   const audioRef = useRef(null)
+  const ytRef = useRef(null)
+  const adhansRef = useRef(null)
+
+  const close = () => {
+    try { audioRef.current?.pause() } catch {}
+    try { ytRef.current?.destroy() } catch {}
+    ytRef.current = null
+    setActive(null); setNote(''); setPending(null)
+  }
+
+  // تشغيل أذان محلي مع حماية من الحظر
+  const playLocal = (p, file, fallbackNote) => {
+    const el = new Audio(`${BASE_URL}audio/adhan/${file || 'makkah-haram'}.mp3`)
+    audioRef.current = el
+    el.play().then(() => { setNote(fallbackNote || ''); setActive({ prayer: p, adhan: null, mode: 'audio' }) })
+      .catch(() => setPending(p))
+  }
 
   useEffect(() => {
     if (!settings.autoAdhan || !prayer.times) return
@@ -75,32 +115,93 @@ function AdhanEngine() {
         }
       } catch {}
     }
-    const fire = (p) => {
-      // notification (if permitted)
+    const fire = async (p) => {
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification(`حان الآن وقت صلاة ${p.ar}`, {
-            body: 'سكينة — Sakinah',
+            body: 'Sakinah — سكينة',
             icon: `${BASE_URL}icon.png`,
           })
         }
       } catch {}
-      // adhan audio — may be blocked until first interaction; fallback: prompt
-      const adhan = settings.adhanId || 'makkah-haram'
-      const el = new Audio(`${BASE_URL}audio/adhan/${adhan}.mp3`)
-      audioRef.current = el
-      el.play().then(() => setPending(null)).catch(() => setPending(p))
+      try {
+        if (!adhansRef.current) adhansRef.current = await loadJSON('adhans')
+        const adhan = adhansRef.current.find((a) => a.id === settings.adhanId) || adhansRef.current[0]
+        if (adhan && adhan.youtube) { setNote(''); setActive({ prayer: p, adhan, mode: 'yt' }); return }
+        playLocal(p, adhan?.file)
+      } catch {
+        playLocal(p)
+      }
     }
     check()
     const id = setInterval(check, 30000)
     return () => clearInterval(id)
   }, [prayer.times, settings.autoAdhan, settings.adhanId])
 
+  // بث أذان المسجد النبوي (يوتيوب) مع رجوع للأذان المحلي عند التعذّر
+  useEffect(() => {
+    if (!active || active.mode !== 'yt') return
+    let alive = true
+    const box = document.getElementById('adhan-yt-box')
+    if (!box) return
+    mountYT(box, active.adhan.youtube, {
+      onEnd: close,
+      onError: () => {
+        if (!alive) return
+        try { ytRef.current?.destroy() } catch {}
+        ytRef.current = null
+        const p = active.prayer
+        const fb = active.adhan.fallback || 'makkah-haram'
+        setActive(null)
+        setTimeout(() => {
+          playLocal(p, fb, 'تعذّر البث البعيد — شُغَّل الأذان المحلي البديل (الحرم المكي)')
+        }, 50)
+      },
+    })
+      .then((h) => { if (alive) ytRef.current = h; else h.destroy() })
+      .catch(() => {
+        if (!alive) return
+        const p = active.prayer
+        const fb = active.adhan.fallback || 'makkah-haram'
+        setActive(null)
+        setTimeout(() => {
+          playLocal(p, fb, 'تعذّر تحميل مشغّل البث — شُغَّل الأذان المحلي البديل (الحرم المكي)')
+        }, 50)
+      })
+    return () => { alive = false }
+  }, [active])
+
   if (pending) {
     return (
       <div className="toast" style={{ bottom: 150, cursor: 'pointer', maxWidth: '90vw' }}
-        onClick={() => { audioRef.current?.play().catch(() => {}); setPending(null) }}>
+        onClick={() => {
+          const p = pending; setPending(null)
+          const fb = settings.adhanId === 'madinah-nabawi-qusas' ? 'makkah-haram' : undefined
+          playLocal(p, fb, fb ? 'شُغَّل الأذان المحلي البديل (الحرم المكي)' : '')
+        }}>
         ⏰ حان وقت صلاة {pending.ar} — اضغط لتشغيل الأذان
+      </div>
+    )
+  }
+
+  if (active) {
+    return (
+      <div className="adhan-overlay">
+        <div className="adhan-overlay-card">
+          {active.mode === 'yt' ? (
+            <div className="yt-wrap" style={{ width: 280, height: 158, borderRadius: 12, overflow: 'hidden', margin: '0 auto' }}>
+              <div id="adhan-yt-box" style={{ width: '100%', height: '100%' }} />
+            </div>
+          ) : (
+            <div style={{ fontSize: 40, textAlign: 'center' }}>🕌</div>
+          )}
+          <b style={{ fontSize: 16 }}>أذان {active.prayer?.ar || 'الصلاة'}</b>
+          <span style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center', lineHeight: 1.8 }}>
+            {active.adhan ? `${active.adhan.title} — ${active.adhan.muezzin}` : 'الأذان المنصوب'}
+          </span>
+          {note && <span style={{ fontSize: 12.5, color: 'var(--gold-2, #e7c777)', textAlign: 'center' }}>{note}</span>}
+          <button className="btn btn-gold" onClick={close} style={{ marginTop: 6 }}>إيقاف الأذان</button>
+        </div>
       </div>
     )
   }
@@ -143,21 +244,33 @@ function PlayerBar() {
 
 function MoreSheet({ open, onClose }) {
   if (!open) return null
+  let idx = 0
   return (
     <div className="modal-back" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <b style={{ fontSize: 18 }}>كل الأقسام</b>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <b style={{ fontSize: 18, display: 'flex', gap: 8, alignItems: 'center' }}>
+            <Icon name="grid" size={18} /> كل الأقسام
+          </b>
           <button className="btn btn-icon btn-ghost" onClick={onClose}><Icon name="close" /></button>
         </div>
-        <div className="grid-3">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} className="tile" onClick={onClose} style={{ padding: 14 }}>
-              <div className="tile-ico"><Icon name={n.icon} /></div>
-              <b style={{ fontSize: 13 }}>{n.label}</b>
-            </NavLink>
-          ))}
-        </div>
+        {NAV_GROUPS.map((g) => (
+          <div key={g.title} style={{ marginBottom: 16 }}>
+            <div className="nav-group" style={{ padding: '0 2px 8px' }}>{g.title}</div>
+            <div className="grid-3">
+              {g.items.map((n) => {
+                const delay = (idx++) * 0.04
+                return (
+                  <NavLink key={n.to} to={n.to} className="tile tile-anim" onClick={onClose}
+                    style={{ padding: 14, animationDelay: `${delay}s` }}>
+                    <div className="tile-ico"><Icon name={n.icon} /></div>
+                    <b style={{ fontSize: 13 }}>{n.label}</b>
+                  </NavLink>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -177,17 +290,22 @@ function Shell() {
     <div className="shell">
       <aside className="side">
         <div className="brand">
-          <div className="brand-logo">س</div>
+          <div className="brand-logo">S</div>
           <div>
-            <div className="brand-name h-ornate">سكينة</div>
-            <div className="brand-sub">SAKINAH</div>
+            <div className="brand-name h-ornate">Sakinah</div>
+            <div className="brand-sub">سكينة</div>
           </div>
         </div>
         <nav style={{ overflowY: 'auto', flex: 1 }}>
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
-              <Icon name={n.icon} /> <span>{n.label}</span>
-            </NavLink>
+          {NAV_GROUPS.map((g) => (
+            <div key={g.title}>
+              <div className="nav-group">{g.title}</div>
+              {g.items.map((n) => (
+                <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
+                  <Icon name={n.icon} /> <span>{n.label}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
         <div style={{ fontSize: 11, color: 'var(--muted)', textAlign: 'center', padding: '10px 4px 0', borderTop: '1px solid var(--border-soft)' }}>
@@ -214,6 +332,8 @@ function Shell() {
           <Route path="/assistant" element={<Assistant />} />
           <Route path="/tasbih" element={<Tasbih />} />
           <Route path="/game" element={<NoorJourney />} />
+          <Route path="/tour360" element={<Tour360 />} />
+          <Route path="/download" element={<DownloadPage />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
       </main>
