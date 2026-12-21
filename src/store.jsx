@@ -16,6 +16,8 @@ const defaults = {
   autoAdhan: true,
   adhanAtPrayer: true,
   theme: 'dark',
+  accent: 'green',       // لون التطبيق: green | maroon | blue | purple | teal
+  mushafStyle: 'madani', // شكل المصحف: madani | makki | uthmani | kufi | naskh | ruqaa
   bookmarks: [],      // [{s, a}]
   favorites: [],      // سور مختارة في فهرس القرآن [surahId]
   lastRead: { s: 1, a: 1 },
@@ -42,6 +44,7 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(settings)) } catch {}
     document.documentElement.setAttribute('data-theme', settings.theme)
+    document.documentElement.setAttribute('data-accent', settings.accent || 'green')
   }, [settings])
 
   const set = useCallback((patch) => {

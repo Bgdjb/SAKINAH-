@@ -148,6 +148,53 @@ export default function Settings() {
             <button className={'btn ' + (settings.theme === 'light' ? 'btn-gold' : '')} style={{ padding: '10px 22px' }}
               onClick={() => set({ theme: 'light' })}><Icon name="sun" size={16} /> فاتح</button>
           </div>
+
+          {/* ألوان التطبيق */}
+          <div style={{ marginTop: 16 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 800, marginBottom: 9 }}>لون التطبيق</div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              {[
+                ['green', 'أخضر ذهبي', '#35b97f'],
+                ['maroon', 'عنابي', '#c0395b'],
+                ['blue', 'أزرق', '#3b82d6'],
+                ['purple', 'بنفسجي', '#8b6fe0'],
+                ['teal', 'فيروزي', '#12a5a0'],
+              ].map(([id, label, color]) => (
+                <button key={id} className={'btn ' + (settings.accent === id ? 'btn-gold' : '')}
+                  style={{ padding: '9px 15px', display: 'flex', gap: 8, alignItems: 'center' }}
+                  onClick={() => set({ accent: id })}>
+                  <span style={{ width: 16, height: 16, borderRadius: '50%', background: color, border: '2px solid rgba(255,255,255,.5)', display: 'inline-block' }} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* شكل المصحف */}
+          <div style={{ marginTop: 16 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 800, marginBottom: 9 }}>شكل المصحف (الخط)</div>
+            <div className="grid-3" style={{ gap: 8 }}>
+              {[
+                ['madani', 'المصحف المدني', "'Amiri Quran', serif"],
+                ['makki', 'مصحف مكة', "'Amiri Quran', serif"],
+                ['uthmani', 'العثماني', "'Scheherazade New', serif"],
+                ['kufi', 'الكوفي', "'Noto Kufi Arabic', sans-serif"],
+                ['kufi2', 'كوفي حديث', "'Reem Kufi', sans-serif"],
+                ['naskh', 'النسخ', "'Noto Naskh Arabic', serif"],
+                ['ruqaa', 'الديواني (رقعة)', "'Aref Ruqaa', serif"],
+              ].map(([id, label, font]) => (
+                <button key={id} className={'btn ' + (settings.mushafStyle === id ? 'btn-gold' : '')}
+                  style={{ padding: '12px 14px', textAlign: 'center', display: 'grid', gap: 4 }}
+                  onClick={() => set({ mushafStyle: id })}>
+                  <span style={{ fontFamily: font, fontSize: 21 }}>الرحمن</span>
+                  <span style={{ fontSize: 12.5, fontWeight: 700 }}>{label}</span>
+                </button>
+              ))}
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>
+              يُطبَّق فورًا على صفحات القراءة في المصحف.
+            </div>
+          </div>
         </div>
 
         {/* danger / info */}

@@ -4,9 +4,9 @@ import Icon from '../components/Icon.jsx'
 import { PageHead } from './Azkar.jsx'
 
 const PRESETS = [
-  { id: 33, label: '٣٣', name: 'تسبيح بعد الصلاة' },
-  { id: 100, label: '١٠٠', name: 'سُبْحَانَ اللَّهِ' },
-  { id: 33, label: '٣٣×٣', name: 'الحمد لله + الله أكبر', offset: true },
+  { id: 33, target: 33, label: '٣٣', name: 'تسبيح بعد الصلاة', phrase: 0 },
+  { id: 100, target: 100, label: '١٠٠', name: 'سُبْحَانَ اللَّهِ', phrase: 0 },
+  { id: '333', target: 33, label: '٣٣×٣', name: 'الحمد لله + الله أكبر', phase: true },
 ]
 
 const PHRASES = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ', 'لَا إِلَٰهَ إِلَّا اللَّهُ', 'أَسْتَغْفِرُ اللَّهَ', 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ']
@@ -17,6 +17,9 @@ export default function Tasbih() {
   const [round, setRound] = useState(0)
   const [target, setTarget] = useState(33)
   const [phrase, setPhrase] = useState(0)
+  const [preset, setPreset] = useState('33')
+  const [phase, setPhase] = useState(0)          // في وضع33×3:0=سبحان،1=الحمد،2=الكبرى
+  const [flash, setFlash] = useState(false)      // وميض إتمام الدورة
   const [vibrate, setVibrate] = useState(true)
   const total = settings.tasbihTotal || 0
 
@@ -27,10 +30,14 @@ export default function Tasbih() {
       if (navigator.vibrate && vibrate) navigator.vibrate([30, 40, 30])
       setCount(0)
       setRound((r) => r + 1)
-      set((s) => ({ tasbihTotal: (s.tasbihTotal || 0) + target }))
+      set((st) => ({ tasbihTotal: (st.tasbihTotal || 0) + target }))
+      setFlash(true)
+      setTimeout(() => setFlash(false), 1100)
+      // وضع33×3: تتابع الذكر بعد كل دورة
+      if (preset === '333') setPhase((p) => (p + 1) % 3)
     } else {
       setCount(next)
-      set((s) => ({ tasbihTotal: (s.tasbihTotal || 0) + 1 }))
+      set((st) => ({ tasbihTotal: (st.tasbihTotal || 0) + 1 }))
     }
   }
 
@@ -50,12 +57,17 @@ export default function Tasbih() {
       />
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
-        {[33, 100, 1000].map((t) => (
-          <button key={t} className={'btn ' + (target === t ? 'btn-gold' : '')} style={{ padding: '9px 20px' }}
-            onClick={() => { setTarget(t); setCount(0) }}>
-            {t.toLocaleString('ar-EG')} تسبيحة
+        {PRESETS.map((p) => (
+          <button key={p.id} className={'btn ' + (preset === String(p.id) ? 'btn-gold' : '')} style={{ padding: '9px 18px' }}
+            onClick={() => { setPreset(String(p.id)); setTarget(p.target); setCount(0); setPhase(0) }}
+            title={p.name}>
+            {p.label} — {p.name}
           </button>
         ))}
+        <button className={'btn ' + (preset === '1000' ? 'btn-gold' : '')} style={{ padding: '9px 18px' }}
+          onClick={() => { setPreset('1000'); setTarget(1000); setCount(0) }}>
+          ١٠٠٠ تسبيحة
+        </button>
         <button className={'btn ' + (vibrate ? 'btn-green' : '')} style={{ padding: '9px 16px' }}
           onClick={() => setVibrate((v) => !v)}>
           <Icon name="beads" size={15} /> {vibrate ? 'الاهتزاز: يعمل' : 'الاهتزاز: متوقف'}
@@ -77,9 +89,15 @@ export default function Tasbih() {
           <div className="countdown-num" style={{ fontSize: 64 }}>{count}</div>
           <div style={{ color: 'var(--muted)', fontWeight: 700, fontSize: 14 }}>من {target}</div>
           <div style={{ fontFamily: 'var(--font-quran)', fontSize: 22, marginTop: 8, color: 'var(--gold)' }}>
-            {PHRASES[phrase % PHRASES.length]}
+            {preset === '333' ? PHRASES[phase] : PHRASES[phrase % PHRASES.length]}
           </div>
+          {preset === '333' && (
+            <div style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 700, marginTop: 4 }}>
+              الدورة {phase + 1} من3
+            </div>
+          )}
         </div>
+        {flash && <div className="tasbih-flash">✓ تمت الدورة</div>}
       </div>
 
       <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap', marginTop: 18 }}>

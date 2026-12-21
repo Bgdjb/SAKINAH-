@@ -690,3 +690,59 @@ select.input { cursor: pointer; }
 }
 
 .tile-ico.gold { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+
+/* ============ ألوان التطبيق (accent) ============ */
+html[data-accent='maroon'] { --green: #c0395b; --green-2: #9e2747; --border: rgba(216, 179, 91, 0.2); }
+html[data-accent='maroon'][data-theme='light'] { --green: #9e2747; --green-2: #821f3a; }
+html[data-accent='blue'] { --green: #3b82d6; --green-2: #2c66ab; }
+html[data-accent='blue'][data-theme='light'] { --green: #2c66ab; --green-2: #21528c; }
+html[data-accent='purple'] { --green: #8b6fe0; --green-2: #6f54c4; }
+html[data-accent='purple'][data-theme='light'] { --green: #6f54c4; --green-2: #5a43a6; }
+html[data-accent='teal'] { --green: #12a5a0; --green-2: #0d8480; }
+html[data-accent='teal'][data-theme='light'] { --green: #0d8480; --green-2: #0a6b67; }
+
+/* ============ أنماط المصاحف ============ */
+.mushaf-frame { transition: background .3s, color .3s, border-color .3s; }
+/* ورق كريمي (المدني) */
+.pg-cream .mushaf-frame { background: linear-gradient(180deg, #fbf4e3, #f7edd6); color: #26200f; border: 2px solid #caa653; box-shadow: inset 0 0 0 4px #fbf4e3, inset 0 0 0 5px rgba(202, 166, 83, .55), 0 14px 40px rgba(0, 0, 0, .3); }
+.pg-cream .ayah-num { border-color: #a37f2d; background: rgba(202, 166, 83, .18); color: #7c5f1d; }
+.pg-cream .bismillah, .pg-cream .surah-title { color: #7c5f1d; }
+.pg-cream .ayah:hover, .pg-cream .ayah.active { background: rgba(202, 166, 83, .22); }
+/* أخضر مكة */
+.pg-green .mushaf-frame { background: linear-gradient(180deg, #103224, #0b2519); color: #ecf5ee; border: 2px solid rgba(216, 179, 91, .5); box-shadow: inset 0 0 0 4px #103224, inset 0 0 0 5px rgba(216, 179, 91, .35), 0 14px 40px rgba(0, 0, 0, .35); }
+/* دافئ (العثماني) */
+.pg-warm .mushaf-frame { background: linear-gradient(180deg, #f3e6cf, #ecd9b8); color: #33240f; border: 2px solid #b58a3c; box-shadow: inset 0 0 0 4px #f3e6cf, inset 0 0 0 5px rgba(181, 138, 60, .5), 0 14px 40px rgba(0, 0, 0, .3); }
+.pg-warm .ayah-num { border-color: #96702a; background: rgba(181, 138, 60, .2); color: #7a5a1e; }
+.pg-warm .bismillah, .pg-warm .surah-title { color: #7a5a1e; }
+.pg-warm .ayah:hover, .pg-warm .ayah.active { background: rgba(181, 138, 60, .22); }
+/* أبيض ناصع */
+.pg-white .mushaf-frame { background: #ffffff; color: #14231b; border: 2px solid #d9c48a; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px rgba(217, 196, 138, .6), 0 14px 40px rgba(0, 0, 0, .3); }
+.pg-white .ayah-num { border-color: #a8862f; background: rgba(217, 196, 138, .3); color: #7c5f1d; }
+.pg-white .bismillah, .pg-white .surah-title { color: #7c5f1d; }
+.pg-white .ayah:hover, .pg-white .ayah.active { background: rgba(217, 196, 138, .35); }
+
+/* ============ وضع الصفحة: نص متصل + فواصل السور ============ */
+.aya-flow { display: block; }
+.aya-flow .ayah { padding: 0 3px; }
+.mz-divider {
+  display: block; text-align: center; margin: 14px 0 10px; font-family: var(--font-quran);
+  font-size: clamp(19px, 4vw, 25px); color: var(--gold-2); font-weight: 700;
+  position: relative; letter-spacing: 1px;
+}
+.mz-divider::before, .mz-divider::after {
+  content: '۞'; position: absolute; top: 50%; transform: translateY(-50%);
+  color: var(--gold); opacity: .7; font-size: .7em;
+}
+.mz-divider::before { inset-inline-start: 8%; }
+.mz-divider::after { inset-inline-end: 8%; }
+.mz-bis { display: block; text-align: center; font-family: var(--font-quran); font-size: clamp(19px, 4vw, 25px); margin: 8px 0 4px; color: inherit; opacity: .92; }
+.page-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.page-jump { display: flex; gap: 6px; align-items: center; }
+
+/* ============ السبحة: توسيط ومنطقة اللمس ============ */
+.tasbih-big { margin: 0 auto; }
+.tasbih-flash {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(53, 185, 127, .25); color: var(--gold-2); font-weight: 800; font-size: 22px;
+  animation: gdPop .5s ease both; pointer-events: none; z-index: 3;
+}

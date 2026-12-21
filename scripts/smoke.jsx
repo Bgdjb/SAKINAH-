@@ -7,7 +7,7 @@ import { StoreProvider } from '../src/store.jsx'
 import App from '../src/App.jsx'
 
 const routes = [
-  '/', '/quran', '/quran/1', '/quran/2', '/azkar', '/duas', '/adhan',
+  '/', '/quran', '/quran/1', '/quran/2', '/quran/read', '/azkar', '/duas', '/adhan',
   '/prayer', '/mosques', '/qibla', '/names', '/virtues', '/hadith', '/fatwa', '/guide', '/assistant', '/tour360', '/download', '/tasbih', '/game', '/settings',
 ]
 

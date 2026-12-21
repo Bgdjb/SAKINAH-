@@ -1,17 +1,30 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react'
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom'
-import { getQuran, searchQuran, pageOfAyah, juzOfAyah, globalId, loadJSON } from '../lib/data.js'
+import { getQuran, searchQuran, pageOfAyah, juzOfAyah, pageRange, globalId, loadJSON } from '../lib/data.js'
 import { useStore } from '../store.jsx'
 import { usePlayer } from '../player.jsx'
 import Icon from '../components/Icon.jsx'
+
+const MUSHAF_STYLES = [
+  { id: 'madani', name: 'المصحف المدني (عثماني)', font: "'Amiri Quran', serif", pg: 'pg-cream' },
+  { id: 'makki', name: 'مصحف مكة (أخضر)', font: "'Amiri Quran', serif", pg: 'pg-green' },
+  { id: 'uthmani', name: 'الخط العثماني (شههرزاده)', font: "'Scheherazade New', serif", pg: 'pg-warm' },
+  { id: 'kufi', name: 'الخط الكوفي', font: "'Noto Kufi Arabic', sans-serif", pg: 'pg-white' },
+  { id: 'kufi2', name: 'الكوفي الحديث', font: "'Reem Kufi', sans-serif", pg: 'pg-green' },
+  { id: 'naskh', name: 'الخط النسخ', font: "'Noto Naskh Arabic', serif", pg: 'pg-cream' },
+  { id: 'ruqaa', name: 'الخط الديواني (رقعة)', font: "'Aref Ruqaa', serif", pg: 'pg-white' },
+]
 
 export default function Quran() {
   const { surah } = useParams()
   const [searchParams] = useSearchParams()
   const nav = useNavigate()
   const [data, setData] = useState(null)
+  const pageRoute = surah === 'read'          // /quran/read → وضع الصفحة مباشرة
   const [tab, setTab] = useState(surah ? 'read' : 'list')
   const [view, setView] = useState('surah') // 'surah' | 'juz'
+  const [readMode, setReadMode] = useState(pageRoute ? 'page' : 'surah') // 'surah' | 'page'
+  const [page, setPage] = useState(1)          // وضع الصفحة (1..604)
   const chaptersName = (id) => (data ? data.chapters[id - 1]?.name || `سورة ${id}` : '…')
   const [query, setQuery] = useState('')
   const [results, setResults] = useState(null)
@@ -26,26 +39,77 @@ export default function Quran() {
 
   // remember last read position (surah + first visible ayah = surah entry point)
   useEffect(() => {
-    if (surah) set({ lastRead: { s: Number(surah), a: Number(searchParams.get('ayah') || 1) } })
+    if (surah && surah !== 'read') set({ lastRead: { s: Number(surah), a: Number(searchParams.get('ayah') || 1) } })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surah])
 
-  const s = surah ? Number(surah) : null
+  const s = surah && !pageRoute ? Number(surah) : null
   const meta = data && s ? data.chapters[s - 1] : null
   const ayas = data && s ? data.quran[String(s)] : null
 
-  // scroll to ayah param
+  // آيات الصفحة الحالية في وضع المصحف (نص متصل عبر السور)
+  const pageAyas = useMemo(() => {
+    if (!data || readMode !== 'page') return null
+    const { start, end } = pageRange(data.parts, page)
+    const out = []
+    for (let sn = 1; sn <= 114; sn++) {
+      const off = data.offsets[String(sn)] ?? 0
+      const count = data.chapters[sn - 1]?.total_verses || 0
+      const sStart = off + 1
+      const sEnd = off + count
+      if (sEnd < start || sStart > end) continue
+      const from = Math.max(start, sStart)
+      const to = Math.min(end, sEnd)
+      const list = data.quran[String(sn)] || []
+      for (let g = from; g <= to; g++) {
+        const verse = g - off
+        const row = list.find((x) => x.verse === verse) || list[verse - 1]
+        if (row) out.push({ s: sn, verse, text: row.text, firstSurah: g === sStart })
+      }
+    }
+    return out
+  }, [data, readMode, page])
+
+  // scroll to ayah param (يدعم وضع الصفحة ووضع السورة)
   useEffect(() => {
     const a = searchParams.get('ayah')
-    if (a && ayahRefs.current[a]) {
-      setTimeout(() => ayahRefs.current[a].scrollIntoView({ behavior: 'smooth', block: 'center' }), 250)
-      setOpenTafsir(Number(a))
+    if (!a || !data) return
+    if (readMode === 'page') {
+      const sn = s || (settings.lastRead?.s || 1)
+      const gid = globalId(data.offsets, sn, Number(a))
+      const pg = pageOfAyah(data.parts, gid)
+      if (pg !== page) { setPage(pg); return }
     }
-  }, [searchParams, data, s])
+    const t = setTimeout(() => {
+      const sn = s || settings.lastRead?.s || 1
+      const el = ayahRefs.current[a] || ayahRefs.current[`${sn}:${a}`]
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setOpenTafsir(`${sn}:${a}`) }
+    }, 300)
+    return () => clearTimeout(t)
+  }, [searchParams, data, s, readMode, page])
 
-  const openTafsirFor = async (a) => {
-    if (openTafsir === a) { setOpenTafsir(null); return }
-    setOpenTafsir(a)
+  // تهيئة الصفحة عند فتح وضع الصفحة
+  useEffect(() => {
+    if (!data || readMode !== 'page') return
+    const a = searchParams.get('ayah')
+    let gid
+    if (a && s) gid = globalId(data.offsets, s, Number(a))
+    else if (settings.lastRead) gid = globalId(data.offsets, settings.lastRead.s, settings.lastRead.a)
+    else gid = 1
+    setPage(pageOfAyah(data.parts, gid))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, readMode])
+
+  // حفظ آخر قراءة من وضع الصفحة
+  useEffect(() => {
+    if (!data || readMode !== 'page' || !pageAyas || pageAyas.length === 0) return
+    set({ lastRead: { s: pageAyas[0].s, a: pageAyas[0].verse } })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageAyas])
+
+  const openTafsirFor = async (key) => {
+    if (openTafsir === key) { setOpenTafsir(null); return }
+    setOpenTafsir(key)
     if (!tafsir) {
       try { setTafsir(await loadJSON('tafsir')) } catch {}
     }
@@ -59,12 +123,91 @@ export default function Quran() {
 
   const isBookmarked = (a) => settings.bookmarks.some((b) => b.s === s && b.a === a)
 
+  const st = MUSHAF_STYLES.find((x) => x.id === settings.mushafStyle) || MUSHAF_STYLES[0]
+
+  const tafsirPanel = (key, sr, name, ayahNum) => (
+    <span style={{ display: 'block' }}>
+      <span className="tafsir-panel" style={{ display: 'block' }}>
+        <span className="t-head" style={{ display: 'flex' }}>
+          <Icon name="tafsir" size={15} /> التفسير الميسر — {name} {ayahNum}
+          {' '}<span style={{ color: 'var(--muted)', fontWeight: 600 }}>(مجمع الملك فهد)</span>
+        </span>
+        {tafsir ? (tafsir[key] || '—') : <span className="spinner" style={{ width: 22, height: 22 }} />}
+      </span>
+    </span>
+  )
+
   const reader = useMemo(() => {
+    if (readMode === 'page') {
+      if (!data || !pageAyas || pageAyas.length === 0) return <div className="skeleton" style={{ height: 500 }} />
+      const first = pageAyas[0]
+      const juzNo = juzOfAyah(data.parts, globalId(data.offsets, first.s, first.verse))
+      return (
+        <div className={'mushaf ' + st.pg} style={{ fontFamily: st.font }}>
+          <div className="surah-head">
+            <div className="chip chip-gold" style={{ marginBottom: 8 }}>الصفحة {page} من604 · الجزء {juzNo}</div>
+            <div className="surah-title">المصحف الشريف</div>
+            <div style={{ color: 'var(--muted)', fontSize: 13, marginTop: 4, fontWeight: 600 }}>
+              نص متصل بخط {st.name}
+            </div>
+          </div>
+          <div className="mushaf-frame">
+            <div className="ayah-body aya-flow">
+              {pageAyas.map((r, i) => {
+                const active = player.highlight?.s === r.s && player.highlight?.a === r.verse
+                const newSurah = r.firstSurah && (i === 0 || pageAyas[i - 1].s !== r.s)
+                const showBis = newSurah && r.s !== 1 && r.s !== 9
+                const key = `${r.s}:${r.verse}`
+                return (
+                  <React.Fragment key={key}>
+                    {newSurah && <span className="mz-divider">﴿ سورة {data.chapters[r.s - 1].name} ﴾</span>}
+                    {showBis && <span className="mz-bis">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>}
+                    <span ref={(el) => (ayahRefs.current[key] = el)} className={'ayah' + (active ? ' active' : '')}
+                      id={`ayah-${key}`}>
+                      {r.text}
+                      <span className="ayah-num">{r.verse}</span>
+                      <span className={'ayah-tools' + (openTafsir === key || active ? ' show' : '')}>
+                        <button className={'tool-btn' + (active ? ' on' : '')} title="استماع من هنا"
+                          onClick={() => (active && player.isPlaying ? player.toggle() : player.play(r.s, r.verse))}>
+                          <Icon name={active && player.isPlaying ? 'pause' : 'play'} size={14} />
+                        </button>
+                        <button className={'tool-btn' + (openTafsir === key ? ' on' : '')} title="التفسير"
+                          onClick={() => openTafsirFor(key)}>
+                          <Icon name="tafsir" size={14} />
+                        </button>
+                        <button className={'tool-btn' + (settings.bookmarks.some((b) => b.s === r.s && b.a === r.verse) ? ' on' : '')} title="علامة"
+                          onClick={() => toggleBookmark(r.s, r.verse)}>
+                          <Icon name="bookmark" size={14} />
+                        </button>
+                      </span>
+                    </span>
+                    {openTafsir === key && tafsirPanel(key, r.s, data.chapters[r.s - 1].name, r.verse)}
+                  </React.Fragment>
+                )
+              })}
+            </div>
+          </div>
+          <div className="page-foot">
+            <button className="btn" disabled={page <= 1} onClick={() => setPage((pv) => Math.max(1, pv - 1))}>
+              <Icon name="chevR" size={16} /> الصفحة السابقة
+            </button>
+            <div className="page-jump">
+              <input className="input" type="number" min={1} max={604} value={page} style={{ width: 92, padding: '8px 10px', textAlign: 'center' }}
+                onChange={(e) => setPage(Math.max(1, Math.min(604, Number(e.target.value) || 1)))} />
+              <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 700 }}>من604</span>
+            </div>
+            <button className="btn" disabled={page >= 604} onClick={() => setPage((pv) => Math.min(604, pv + 1))}>
+              الصفحة التالية <Icon name="chevL" size={16} />
+            </button>
+          </div>
+        </div>
+      )
+    }
     if (!meta || !ayas) return null
     const bismillah = s !== 1 && s !== 9
     const gidOf = (a) => globalId(data.offsets, s, a)
     return (
-      <div className="mushaf">
+      <div className={'mushaf ' + st.pg} style={{ fontFamily: st.font }}>
         <div className="surah-head">
           <div className="chip chip-gold" style={{ marginBottom: 8 }}>
             الجزء {juzOfAyah(data.parts, gidOf(1))} · الصفحة {pageOfAyah(data.parts, gidOf(1))}
@@ -88,13 +231,13 @@ export default function Quran() {
                 >
                   {a.text}
                   <span className="ayah-num">{a.verse}</span>
-                  <span className={'ayah-tools' + (openTafsir === a.verse || active ? ' show' : '')}>
+                  <span className={'ayah-tools' + (openTafsir === `${s}:${a.verse}` || active ? ' show' : '')}>
                     <button className={'tool-btn' + (active ? ' on' : '')} title="استماع من هنا"
                       onClick={() => (active && player.isPlaying ? player.toggle() : player.play(s, a.verse))}>
                       <Icon name={active && player.isPlaying ? 'pause' : 'play'} size={14} />
                     </button>
-                    <button className={'tool-btn' + (openTafsir === a.verse ? ' on' : '')} title="التفسير"
-                      onClick={() => openTafsirFor(a.verse)}>
+                    <button className={'tool-btn' + (openTafsir === `${s}:${a.verse}` ? ' on' : '')} title="التفسير"
+                      onClick={() => openTafsirFor(`${s}:${a.verse}`)}>
                       <Icon name="tafsir" size={14} />
                     </button>
                     <button className={'tool-btn' + (isBookmarked(a.verse) ? ' on' : '')} title="علامة"
@@ -102,7 +245,7 @@ export default function Quran() {
                       <Icon name="bookmark" size={14} />
                     </button>
                   </span>
-                  {openTafsir === a.verse && (
+                  {openTafsir === `${s}:${a.verse}` && (
                     <span style={{ display: 'block' }}>
                       <span className="tafsir-panel" style={{ display: 'block' }}>
                         <span className="t-head" style={{ display: 'flex' }}>
@@ -133,7 +276,7 @@ export default function Quran() {
         </div>
       </div>
     )
-  }, [meta, ayas, s, data, player.highlight, player.isPlaying, openTafsir, tafsir, settings.bookmarks])
+  }, [meta, ayas, s, data, readMode, page, pageAyas, player.highlight, player.isPlaying, openTafsir, tafsir, settings.bookmarks, settings.mushafStyle])
 
   return (
     <div>
@@ -143,6 +286,11 @@ export default function Quran() {
         </h2>
         <div style={{ flex: 1 }} />
         {tab === 'list' && (
+          <Link to="/quran/read" className="btn btn-green" style={{ textDecoration: 'none', flexShrink: 0 }}>
+            📖 قراءة المصحف
+          </Link>
+        )}
+        {tab === 'list' && (
           <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: 420 }}>
             <input className="input" placeholder="🔍 ابحث في القرآن الكريم..." value={query} onChange={(e) => doSearch(e.target.value)} />
           </div>
@@ -151,6 +299,30 @@ export default function Quran() {
           <Link to="/quran" className="btn" style={{ textDecoration: 'none' }}><Icon name="chevR" size={15} /> الفهرس</Link>
         )}
       </div>
+
+      {/* شريط وضع القراءة + شكل المصحف */}
+      {tab === 'read' && (
+        <div className="card" style={{ padding: 10, marginBottom: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="filter-tabs" style={{ margin: 0 }}>
+            <button className={'filter-tab' + (readMode === 'surah' ? ' active' : '')}
+              onClick={() => { if (!s) nav(`/quran/${settings.lastRead?.s || 1}`); else setReadMode('surah') }}>
+              عرض السورة
+            </button>
+            <button className={'filter-tab' + (readMode === 'page' ? ' active' : '')}
+              onClick={() => setReadMode('page')}>
+              صفحة المصحف
+            </button>
+          </div>
+          <div style={{ flex: 1 }} />
+          <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', display: 'flex', gap: 7, alignItems: 'center' }}>
+            شكل المصحف
+            <select className="input" style={{ padding: '8px 10px', fontSize: 13, width: 210 }} value={settings.mushafStyle}
+              onChange={(e) => set({ mushafStyle: e.target.value })}>
+              {MUSHAF_STYLES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
 
       {/* reciter picker */}
       {tab === 'read' && player.reciters.length > 0 && (

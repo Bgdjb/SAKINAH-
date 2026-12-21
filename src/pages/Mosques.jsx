@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { getCoords, findMosques, directionsLink, haversine } from '../lib/geo.js'
+import { getCoords, findMosques, directionsLink, haversine, geocodeCity } from '../lib/geo.js'
 import { useStore } from '../store.jsx'
 import Icon from '../components/Icon.jsx'
 import { PageHead } from './Azkar.jsx'
@@ -16,6 +16,25 @@ export default function Mosques() {
   const [err, setErr] = useState('')
   const [radius, setRadius] = useState(3000)
   const [center, setCenter] = useState(null)
+  const [cityQ, setCityQ] = useState('')
+
+  const searchCity = async () => {
+    const q = cityQ.trim()
+    if (!q) return
+    setBusy(true); setErr('')
+    try {
+      const g = await geocodeCity(q)
+      setCenter({ lat: g.lat, lon: g.lon })
+      set({ lat: g.lat, lon: g.lon, city: q, country: settings.country })
+      const l = await findMosques(g.lat, g.lon, radius, 60)
+      setList(l)
+      if (!l.length) setErr(`لا توجد مساجد مسجلة قرب «${q}» — جرّب مدينة أخرى`)
+    } catch {
+      setErr('تعذّر البحث عن المدينة — اكتب اسمًا واضحًا (مثال: القاهرة، الجيزة، مكة المكرمة)')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const search = async (r = radius) => {
     setBusy(true); setErr('')
@@ -83,7 +102,22 @@ export default function Mosques() {
         )}
       </div>
 
-      {err && <div className="card" style={{ padding: 16, color: 'var(--danger)', fontWeight: 700, fontSize: 14, marginBottom: 14 }}>{err}</div>}
+      <div className="card" style={{ padding: 12, marginBottom: 14, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>بديل يدوي:</span>
+        <input className="input" style={{ flex: 1, minWidth: 180, padding: '9px 12px' }} value={cityQ}
+          onChange={(e) => setCityQ(e.target.value)} placeholder="🔍 ابحث باسم مدينة (القاهرة، مكة...)"
+          onKeyDown={(e) => { if (e.key === 'Enter') searchCity() }} />
+        <button className="btn btn-gold" onClick={searchCity} disabled={busy || !cityQ.trim()}>بحث عن المدينة</button>
+      </div>
+
+      {err && (
+        <div className="card" style={{ padding: 16, color: 'var(--danger)', fontWeight: 700, fontSize: 14, marginBottom: 14 }}>
+          {err}
+          <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
+            <button className="btn btn-gold" style={{ padding: '8px 16px', fontSize: 13 }} onClick={() => search()} disabled={busy}>إعادة المحاولة</button>
+          </div>
+        </div>
+      )}
       {busy && <div className="skeleton" style={{ height: 260 }} />}
 
       {!busy && !list && !err && (

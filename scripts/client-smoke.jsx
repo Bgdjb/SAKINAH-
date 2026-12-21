@@ -2,7 +2,7 @@
 import { JSDOM } from 'jsdom'
 
 const BASE = 'http://localhost:5173'
-const routes = ['/', '/quran', '/quran/1', '/azkar', '/duas', '/adhan', '/prayer', '/mosques', '/qibla', '/names', '/virtues', '/hadith', '/fatwa', '/guide', '/assistant', '/tour360', '/download', '/tasbih', '/game', '/settings']
+const routes = ['/', '/quran', '/quran/1', '/quran/read', '/azkar', '/duas', '/adhan', '/prayer', '/mosques', '/qibla', '/names', '/virtues', '/hadith', '/fatwa', '/guide', '/assistant', '/tour360', '/download', '/tasbih', '/game', '/settings']
 
 const errors = []
 const origError = console.error
@@ -104,7 +104,7 @@ async function main() {
       if (fatal.length) throw new Error('console errors: ' + fatal.slice(0, 2).join(' | ').slice(0, 500))
       // content assertions per route (page must render, not the onboarding gate)
       const expect = {
-        '/': 'العبادات', '/quran': 'المصحف', '/quran/1': 'الفاتحة',
+        '/': 'العبادات', '/quran': 'المصحف', '/quran/1': 'الفاتحة', '/quran/read': 'المصحف الشريف',
         '/azkar': 'الأذكار', '/duas': 'الأدعية', '/adhan': 'الأذانات',
         '/prayer': 'مواقيت', '/mosques': 'المساجد', '/qibla': 'القبلة',
         '/names': 'أسماء الله', '/virtues': 'الفضائل', '/hadith': 'الحديث الصحيح', '/fatwa': 'الفتاوى', '/guide': 'دليل العبادة', '/assistant': 'اسأل سكينة', '/tour360': 'الحرم المكي', '/download': 'مركز التحميل', '/tasbih': 'السبحة',

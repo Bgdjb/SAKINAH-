@@ -12,6 +12,11 @@ import '@fontsource/cairo/800.css'
 import '@fontsource/amiri/400.css'
 import '@fontsource/amiri/700.css'
 import '@fontsource/amiri-quran/400.css'
+import '@fontsource/scheherazade-new/400.css'
+import '@fontsource/noto-kufi-arabic/400.css'
+import '@fontsource/noto-naskh-arabic/400.css'
+import '@fontsource/aref-ruqaa/400.css'
+import '@fontsource/reem-kufi/400.css'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(

@@ -49,6 +49,33 @@ const OVERPASS = [
   'https://overpass.kumi.systems/api/interpreter',
 ]
 
+export async function geocodeCity(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`
+  const res = await fetch(url, { headers: { Accept: 'application/json', 'Accept-Language': 'ar' } })
+  if (!res.ok) throw new Error('geocode http')
+  const j = await res.json()
+  if (!j.length) throw new Error('not-found')
+  return { lat: Number(j[0].lat), lon: Number(j[0].lon), display: j[0].display_name }
+}
+
+async function photonMosques(lat, lon, limit = 40) {
+  const url = `https://photon.komoot.io/api/?q=mosque&lat=${lat}&lon=${lon}&limit=${limit}`
+  const res = await fetch(url)
+  if (!res.ok) throw new Error('photon http')
+  const j = await res.json()
+  return (j.features || []).map((f) => {
+    const [lon2, lat2] = f.geometry.coordinates
+    const t = f.properties || {}
+    return {
+      id: t.osm_id || `${lat2},${lon2}`,
+      name: t.name || (t.name_ar ? t.name_ar : 'مسجد'),
+      lat: lat2, lon: lon2,
+      dist: haversine(lat, lon, lat2, lon2),
+      type: 'مسجد',
+    }
+  }).sort((a, b) => a.dist - b.dist).slice(0, limit)
+}
+
 export async function findMosques(lat, lon, radius = 5000, limit = 60) {
   const query = `[out:json][timeout:25];
 (
@@ -84,6 +111,14 @@ out center ${limit};`
     } catch (e) {
       lastErr = e
     }
+  }
+  // بديل: فهرس photon (أسرع وأخف من Overpass)
+  try {
+    const list = await photonMosques(lat, lon, limit)
+    const inRadius = list.filter((m) => m.dist <= radius / 1000 + 0.5)
+    if (inRadius.length) return inRadius
+  } catch (e) {
+    lastErr = e
   }
   throw lastErr || new Error('overpass failed')
 }
