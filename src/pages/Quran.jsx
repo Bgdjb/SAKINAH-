@@ -143,13 +143,11 @@ export default function Quran() {
       const first = pageAyas[0]
       const juzNo = juzOfAyah(data.parts, globalId(data.offsets, first.s, first.verse))
       return (
-        <div className={'mushaf ' + st.pg} style={{ fontFamily: st.font }}>
-          <div className="surah-head">
-            <div className="chip chip-gold" style={{ marginBottom: 8 }}>الصفحة {page} من604 · الجزء {juzNo}</div>
-            <div className="surah-title">المصحف الشريف</div>
-            <div style={{ color: 'var(--muted)', fontSize: 13, marginTop: 4, fontWeight: 600 }}>
-              نص متصل بخط {st.name}
-            </div>
+        <div className={'mushaf pg-mode ' + st.pg} style={{ fontFamily: st.font }}>
+          <div className="pg-head">
+            <span>الجزء {juzNo}</span>
+            <span className="pg-head-num">{page}</span>
+            <span>سورة {data.chapters[first.s - 1].name}</span>
           </div>
           <div className="mushaf-frame">
             <div className="ayah-body aya-flow">

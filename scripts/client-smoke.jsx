@@ -2,7 +2,7 @@
 import { JSDOM } from 'jsdom'
 
 const BASE = 'http://localhost:5173'
-const routes = ['/', '/quran', '/quran/1', '/quran/read', '/azkar', '/duas', '/adhan', '/prayer', '/mosques', '/qibla', '/names', '/virtues', '/hadith', '/fatwa', '/guide', '/assistant', '/tour360', '/download', '/tasbih', '/game', '/settings']
+const routes = ['/', '/quran', '/quran/1', '/quran/read', '/azkar', '/duas', '/adhan', '/prayer', '/mosques', '/qibla', '/names', '/virtues', '/hadith', '/fatwa', '/guide', '/assistant', '/tour360', '/download', '/zakat', '/watch', '/tasbih', '/game', '/settings']
 
 const errors = []
 const origError = console.error
@@ -108,7 +108,7 @@ async function main() {
         '/azkar': 'الأذكار', '/duas': 'الأدعية', '/adhan': 'الأذانات',
         '/prayer': 'مواقيت', '/mosques': 'المساجد', '/qibla': 'القبلة',
         '/names': 'أسماء الله', '/virtues': 'الفضائل', '/hadith': 'الحديث الصحيح', '/fatwa': 'الفتاوى', '/guide': 'دليل العبادة', '/assistant': 'اسأل سكينة', '/tour360': 'الحرم المكي', '/download': 'مركز التحميل', '/tasbih': 'السبحة',
-        '/game': 'رحلة النور', '/settings': 'الإعدادات',
+        '/game': 'رحلة النور', '/zakat': 'الزكاة', '/watch': 'الصلاة', '/settings': 'الإعدادات',
       }[route]
       if (expect && !text.includes(expect)) {
         throw new Error(`expected "${expect}" in output; got: ` + text.slice(0, 300))

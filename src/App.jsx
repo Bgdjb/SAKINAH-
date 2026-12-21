@@ -27,6 +27,8 @@ import Guide from './pages/Guide.jsx'
 import Assistant from './pages/Assistant.jsx'
 import Tour360 from './pages/Tour360.jsx'
 import DownloadPage from './pages/DownloadPage.jsx'
+import Zakat from './pages/Zakat.jsx'
+import Watch from './pages/Watch.jsx'
 import { mountYT } from './lib/yt.js'
 
 const NAV_GROUPS = [
@@ -37,6 +39,7 @@ const NAV_GROUPS = [
       { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة' },
       { to: '/mosques', icon: 'mosque', label: 'أقرب المساجد' },
       { to: '/tasbih', icon: 'beads', label: 'السبحة الإلكترونية' },
+      { to: '/zakat', icon: 'zakat', label: 'حاسبة الزكاة' },
       { to: '/guide', icon: 'guide', label: 'دليل العبادة' },
     ],
   },
@@ -61,6 +64,7 @@ const NAV_GROUPS = [
       { to: '/tour360', icon: 'camera', label: 'جولات360' },
       { to: '/download', icon: 'download', label: 'مركز التحميل' },
       { to: '/game', icon: 'game', label: 'رحلة النور' },
+      { to: '/watch', icon: 'clock', label: 'ساعة الصلاة (ساعة ذكية)' },
       { to: '/settings', icon: 'gear', label: 'الإعدادات' },
     ],
   },
@@ -334,6 +338,8 @@ function Shell() {
           <Route path="/game" element={<NoorJourney />} />
           <Route path="/tour360" element={<Tour360 />} />
           <Route path="/download" element={<DownloadPage />} />
+          <Route path="/zakat" element={<Zakat />} />
+          <Route path="/watch" element={<Watch />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
       </main>

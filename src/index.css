@@ -278,7 +278,7 @@ body::before {
   text-align: justify;
   text-justify: inter-word;
 }
-.ayah { border-radius: 12px; padding: 2px 6px; transition: background 0.2s; scroll-margin-top: 90px; }
+.ayah { border-radius: 12px; padding: 2px 6px; transition: background 0.2s; scroll-margin-top: 90px; justify-content: flex-start; }
 .ayah:hover, .ayah.active { background: color-mix(in srgb, var(--gold) 10%, transparent); }
 .ayah.active { outline: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
 .ayah-num {
@@ -662,7 +662,7 @@ select.input { cursor: pointer; }
 .hero { position: relative; overflow: hidden; }
 .hero-art {
   position: absolute; inset: 0; background-size: cover; background-position: center;
-  opacity: .16; mask-image: linear-gradient(to left, #000 15%, transparent 85%);
+  opacity: .4; mask-image: linear-gradient(to left, #000 15%, transparent 85%);
   -webkit-mask-image: linear-gradient(to left, #000 15%, transparent 85%);
   pointer-events: none; animation: heroDrift 26s ease-in-out infinite alternate;
 }
@@ -746,3 +746,86 @@ html[data-accent='teal'][data-theme='light'] { --green: #0d8480; --green-2: #0a6
   background: rgba(53, 185, 127, .25); color: var(--gold-2); font-weight: 800; font-size: 22px;
   animation: gdPop .5s ease both; pointer-events: none; z-index: 3;
 }
+
+/* ===== نافذة المزيد: تمرير داخلي + ورقة سفلية على الموبايل ===== */
+.modal-back { overflow-y: auto; align-items: safe center; }
+.modal { max-height: calc(100vh - 40px); overflow-y: auto; }
+@media (max-width: 760px) {
+  .modal-back { align-items: end; padding: 0; }
+  .modal {
+    max-height: 84vh; border-radius: 24px 24px 0 0; border-bottom: none;
+    animation: sheetUp .32s cubic-bezier(.2, .8, .3, 1) both;
+  }
+}
+@keyframes sheetUp { from { transform: translateY(70px); opacity: .3; } to { transform: none; opacity: 1; } }
+
+/* ===== وضع صفحة المصحف: نص متصل الآيات وراء بعضها (بلا فجوات) ===== */
+.pg-mode .ayah { display: inline; padding: 0 2px; border-radius: 0; position: relative; }
+.pg-mode .ayah:hover { background: transparent; outline: none; }
+.pg-mode .ayah.active { background: color-mix(in srgb, var(--gold) 18%, transparent); outline: none; }
+.pg-mode .ayah-num {
+  width: auto; min-width: 1.5em; height: 1.5em; padding: 0 .32em; border: none; border-radius: 0;
+  background: linear-gradient(160deg, #eccf8a, #c8a24b); color: #38290a;
+  clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%);
+  font-size: .6em; margin: 0 .28em; font-weight: 700; box-shadow: none;
+}
+.pg-mode .ayah-tools {
+  position: absolute; inset-inline-end: 0; top: -36px; margin: 0; padding: 4px 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  opacity: 0; z-index: 6; box-shadow: var(--shadow);
+}
+.pg-mode .ayah:hover .ayah-tools, .pg-mode .ayah-tools.show { opacity: 1; }
+.pg-mode .ayah-body { line-height: 2.2; }
+.pg-mode .tafsir-panel { display: block; margin: 8px 0; }
+.pg-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-family: var(--font-ui); font-size: 13.5px; font-weight: 800; color: var(--gold);
+  padding: 0 6px 10px; margin-bottom: 14px;
+  border-bottom: 2px solid color-mix(in srgb, var(--gold) 45%, transparent);
+}
+.pg-head-num {
+  width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%;
+  font-size: 21px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--gold) 13%, transparent);
+  border: 1.6px solid color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+/* ===== قائمة اختيار الأذان: بطاقات جميلة بدل قائمة ===== */
+.adhan-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+.adhan-tile {
+  position: relative; background: var(--surface); border: 1.4px solid var(--border);
+  border-radius: 18px; padding: 15px; display: grid; gap: 9px; gap: 9px;
+  transition: transform .18s cubic-bezier(.2, .8, .3, 1), border-color .18s, box-shadow .18s;
+  overflow: hidden;
+}
+.adhan-tile::before {
+  content: ''; position: absolute; inset-inline: 0; top: 0; height: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--green));
+  opacity: .75;
+}
+.adhan-tile:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 12px 26px rgba(0, 0, 0, .18); }
+.adhan-tile.sel { border-color: var(--green); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--green) 60%, transparent); }
+.adhan-tile .mosque {
+  width: 50px; height: 50px; flex: 0 0 auto; border-radius: 15px; display: grid; place-items: center;
+  font-size: 25px; background: linear-gradient(140deg, color-mix(in srgb, var(--gold) 24%, transparent), color-mix(in srgb, var(--green) 16%, transparent));
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.adhan-tile .who { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+.adhan-tile .place { font-size: 12px; color: var(--muted); font-weight: 600; }
+.adhan-tile .tile-act { display: flex; gap: 8px; }
+.adhan-tile .tile-act .btn { flex: 1; padding: 9px 10px; font-size: 13px; }
+.adhan-star { position: absolute; top: 10px; inset-inline-end: 12px; font-size: 15px; }
+
+/* ===== صفحة الساعة الذكية ===== */
+.watch-wrap {
+  min-height: 70vh; display: grid; place-items: center; align-content: center; gap: 14px;
+  background: radial-gradient(120% 90% at 50% 0%, #0d1f18, #050a08 70%);
+  border-radius: 26px; padding: 30px 18px; color: #eaf5ef; text-align: center;
+}
+.watch-time { font-size: clamp(56px, 15vw, 110px); font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; line-height: 1; color: #fff; }
+.watch-next { font-size: clamp(20px, 5vw, 30px); font-weight: 800; color: var(--gold); }
+.watch-cd { font-size: clamp(30px, 8vw, 48px); font-weight: 800; font-variant-numeric: tabular-nums; color: #7be0b2; }
+.watch-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.watch-chip { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; display: grid; gap: 2px; }
+.watch-chip.on { background: rgba(216, 179, 91, .2); border-color: rgba(216, 179, 91, .55); }
+.watch-chip b { font-size: 15px; color: #fff; }

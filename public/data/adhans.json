@@ -9,7 +9,8 @@
   "muezzin": "المؤذن محمد بن مروان قصاص",
   "tag": "haram",
   "note": "بث صوتي من المسجد النبوي — يحتاج اتصالًا بالإنترنت، وعند التعذّر يُشغَّل الأذان المحلي البديل",
-  "isDefault": true
+  "isDefault": true,
+  "famous": true
  },
  {
   "id": "makkah-haram",
@@ -17,7 +18,8 @@
   "title": "أذان الحرم المكي",
   "place": "المسجد الحرام — مكة المكرمة",
   "muezzin": "الشيخ علي بن أحمد ملا — مُؤذن الحرم المكي",
-  "tag": "haram"
+  "tag": "haram",
+  "famous": true
  },
  {
   "id": "makkah-fajr",
@@ -25,7 +27,8 @@
   "title": "أذان الفجر بالحرم المكي",
   "place": "المسجد الحرام — مكة المكرمة",
   "muezzin": "من مُؤذني الحرم المكي",
-  "tag": "fajr"
+  "tag": "fajr",
+  "famous": false
  },
  {
   "id": "madinah-haram-1",
@@ -33,7 +36,8 @@
   "title": "أذان الحرم المدني (١)",
   "place": "المسجد النبوي — المدينة المنورة",
   "muezzin": "من مُؤذني الحرم المدني",
-  "tag": "haram"
+  "tag": "haram",
+  "famous": false
  },
  {
   "id": "madinah-haram-2",
@@ -41,7 +45,8 @@
   "title": "أذان الحرم المدني (٢)",
   "place": "المسجد النبوي — المدينة المنورة",
   "muezzin": "من مُؤذني الحرم المدني",
-  "tag": "haram"
+  "tag": "haram",
+  "famous": false
  },
  {
   "id": "madinah-fajr",
@@ -49,15 +54,8 @@
   "title": "أذان الفجر بالحرم المدني",
   "place": "المسجد النبوي — المدينة المنورة",
   "muezzin": "من مُؤذني الحرم المدني",
-  "tag": "fajr"
- },
- {
-  "id": "aqsa",
-  "file": "aqsa.mp3",
-  "title": "أذان المسجد الأقصى",
-  "place": "المسجد الأقصى — القدس",
-  "muezzin": "من مُؤذني المسجد الأقصى",
-  "tag": "haram"
+  "tag": "fajr",
+  "famous": false
  },
  {
   "id": "cairo-fajr",
@@ -65,7 +63,8 @@
   "title": "أذان الفجر — القاهرة",
   "place": "القاهرة — مصر",
   "muezzin": "من مُؤذني القاهرة",
-  "tag": "fajr"
+  "tag": "fajr",
+  "famous": false
  },
  {
   "id": "abdulbasit",
@@ -73,7 +72,8 @@
   "title": "أذان الشيخ عبد الباسط عبد الصمد",
   "place": "مصر",
   "muezzin": "الشيخ عبد الباسط عبد الصمد",
-  "tag": "reciter"
+  "tag": "reciter",
+  "famous": true
  },
  {
   "id": "abdulbasit-cairo",
@@ -81,7 +81,8 @@
   "title": "أذان الشيخ عبد الباسط عبد الصمد — القاهرة",
   "place": "القاهرة — مصر",
   "muezzin": "الشيخ عبد الباسط عبد الصمد",
-  "tag": "reciter"
+  "tag": "reciter",
+  "famous": false
  },
  {
   "id": "hussary",
@@ -89,7 +90,8 @@
   "title": "أذان الشيخ محمود خليل الحصري",
   "place": "القاهرة — مصر",
   "muezzin": "الشيخ محمود خليل الحصري",
-  "tag": "reciter"
+  "tag": "reciter",
+  "famous": true
  },
  {
   "id": "minshawi",
@@ -97,7 +99,8 @@
   "title": "أذان الشيخ محمد صديق المنشاوي",
   "place": "مصر",
   "muezzin": "الشيخ محمد صديق المنشاوي",
-  "tag": "reciter"
+  "tag": "reciter",
+  "famous": true
  },
  {
   "id": "mustafa-ismail",
@@ -105,7 +108,8 @@
   "title": "أذان الشيخ مصطفى إسماعيل",
   "place": "مصر",
   "muezzin": "الشيخ مصطفى إسماعيل",
-  "tag": "reciter"
+  "tag": "reciter",
+  "famous": true
  },
  {
   "id": "refaat",
@@ -113,7 +117,8 @@
   "title": "أذان الشيخ محمد رفعت",
   "place": "القاهرة — مصر",
   "muezzin": "الشيخ محمد رفعت",
-  "tag": "reciter"
+  "tag": "reciter",
+  "famous": true
  },
  {
   "id": "naiinaa",
@@ -121,7 +126,8 @@
   "title": "أذان الشيخ أحمد نعينع",
   "place": "مصر",
   "muezzin": "الشيخ أحمد نعينع",
-  "tag": "reciter"
+  "tag": "reciter",
+  "famous": true
  },
  {
   "id": "abul-ainain",
@@ -129,7 +135,8 @@
   "title": "أذان الشيخ أبو العينين شعيشع",
   "place": "القاهرة — مصر",
   "muezzin": "الشيخ أبو العينين شعيشع",
-  "tag": "reciter"
+  "tag": "reciter",
+  "famous": false
  },
  {
   "id": "turkey",
@@ -137,7 +144,8 @@
   "title": "أذان تركيا",
   "place": "تركيا",
   "muezzin": "من مُؤذني تركيا",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
  },
  {
   "id": "syria",
@@ -145,7 +153,8 @@
   "title": "أذان سوريا",
   "place": "سوريا",
   "muezzin": "من مُؤذني سوريا",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
  },
  {
   "id": "kuwait",
@@ -153,7 +162,8 @@
   "title": "أذان الكويت",
   "place": "الكويت",
   "muezzin": "من مُؤذني الكويت",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
  },
  {
   "id": "kuwait-fajr",
@@ -161,7 +171,8 @@
   "title": "أذان الفجر — الكويت",
   "place": "الكويت",
   "muezzin": "من مُؤذني الكويت",
-  "tag": "fajr"
+  "tag": "fajr",
+  "famous": false
  },
  {
   "id": "india",
@@ -169,7 +180,8 @@
   "title": "أذان الهند",
   "place": "الهند",
   "muezzin": "من مُؤذني الهند",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
  },
  {
   "id": "indonesia",
@@ -177,7 +189,8 @@
   "title": "أذان إندونيسيا",
   "place": "إندونيسيا",
   "muezzin": "من مُؤذني إندونيسيا",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
  },
  {
   "id": "pakistan",
@@ -185,7 +198,8 @@
   "title": "أذان باكستان",
   "place": "باكستان",
   "muezzin": "من مُؤذني باكستان",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
  },
  {
   "id": "malaysia",
@@ -193,7 +207,8 @@
   "title": "أذان ماليزيا",
   "place": "ماليزيا",
   "muezzin": "من مُؤذني ماليزيا",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
  },
  {
   "id": "tunisia",
@@ -201,7 +216,8 @@
   "title": "أذان تونس",
   "place": "تونس",
   "muezzin": "من مُؤذني تونس",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
  },
  {
   "id": "muscat",
@@ -209,7 +225,8 @@
   "title": "أذان مسقط",
   "place": "مسقط — سلطنة عُمان",
   "muezzin": "من مُؤذني مسقط",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
  },
  {
   "id": "dubai",
@@ -217,6 +234,37 @@
   "title": "أذان دبي",
   "place": "دبي — الإمارات العربية المتحدة",
   "muezzin": "من مُؤذني دبي",
-  "tag": "country"
+  "tag": "country",
+  "famous": false
+ },
+ {
+  "id": "qatami",
+  "title": "أذان الشيخ ناصر القطامي",
+  "muezzin": "الشيخ ناصر القطامي",
+  "place": "جامع الملك عبدالله — الرياض",
+  "youtube": "dxdJU5s5klE",
+  "fallback": "madinah-haram-1.mp3",
+  "note": "أذان مسجّل بجودة عالية — مكتوب ومعتمد",
+  "famous": true
+ },
+ {
+  "id": "refaat-old",
+  "title": "أقدم آذان مسجّل — الشيخ محمد رفعت",
+  "muezzin": "الشيخ محمد رفعت",
+  "place": "القاهرة (١٩٢٥م تقريبًا)",
+  "youtube": "AvXZRyB49DA",
+  "fallback": "refaat.mp3",
+  "note": "أقدم أذان مسجّل في التاريخ — أعظم أذان مسجّل",
+  "famous": true
+ },
+ {
+  "id": "khoj-fajr",
+  "title": "أذان الفجر الحرم المكي — الشيخ عبد الحفيظ خوج",
+  "muezzin": "الشيخ عبد الحفيظ خوج — مُؤذن الحرم المكي",
+  "place": "المسجد الحرام — مكة",
+  "youtube": "2OkSW3yzAxk",
+  "fallback": "makkah-fajr.mp3",
+  "note": "أذان فجر شهير من الحرم المكي (١٣٩٧هـ)",
+  "famous": false
  }
 ]

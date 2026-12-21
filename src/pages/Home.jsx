@@ -9,10 +9,11 @@ const SECTIONS = [
   {
     title: 'العبادات', tiles: [
       { to: '/prayer', icon: 'clock', label: 'مواقيت الصلاة', desc: 'مع العدّاد التنازلي', cls: '' },
-      { to: '/adhan', icon: 'adhan', label: 'الأذانات', desc: '٢٧ أذانًا بصوت شيوخ', cls: 'green' },
+      { to: '/adhan', icon: 'adhan', label: 'الأذانات', desc: '٢٩ أذانًا بصوت شيوخ', cls: 'green' },
       { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة', desc: 'بوصلة دقيقة', cls: '' },
       { to: '/mosques', icon: 'mosque', label: 'أقرب المساجد', desc: 'خريطة ومسافة حولك', cls: 'green' },
       { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: '' },
+      { to: '/zakat', icon: 'zakat', label: 'حاسبة الزكاة', desc: 'النصاب وال٢٫٥٪', cls: 'green' },
       { to: '/guide', icon: 'guide', label: 'دليل العبادة', desc: 'وضوء وصلاة بخطوات متحركة', cls: 'green' },
     ],
   },
@@ -37,6 +38,7 @@ const SECTIONS = [
       { to: '/tour360', icon: 'camera', label: 'جولات٣٦٠', desc: 'الحرم المكي والمدني', cls: '' },
       { to: '/download', icon: 'download', label: 'مركز التحميل', desc: 'احفظ المحتوى على جهازك', cls: 'green' },
       { to: '/game', icon: 'game', label: 'رحلة النور', desc: 'لعبة تعليمية: تعلّم واكتشف', cls: '' },
+      { to: '/watch', icon: 'clock', label: 'ساعة الصلاة', desc: 'لوحة للساعة الذكية', cls: 'green' },
     ],
   },
 ]

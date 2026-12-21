@@ -18,7 +18,12 @@ export default function Qibla() {
   const [listening, setListening] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [sensed, setSensed] = useState(false)     // وصلتنا أحداث بوصلة فعلية
+  const [needManual, setNeedManual] = useState(false)
+  const [manual, setManual] = useState(0)         // اتجاه يدوي عند غياب الحساس
   const elRef = useRef(null)
+  const sensedRef = useRef(false)
+  sensedRef.current = sensed
 
   useEffect(() => {
     // if we already have coords from onboarding, use them
@@ -43,21 +48,47 @@ export default function Qibla() {
         const p = await DeviceOrientationEvent.requestPermission()
         if (p !== 'granted') { setErr('لم يُسمح باستخدام البوصلة'); return }
       }
+      if (typeof DeviceOrientationEvent === 'undefined') throw new Error('no sensor')
+      const screenAngle = () => {
+        try {
+          if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle
+          if (typeof window.orientation === 'number') return window.orientation
+        } catch {}
+        return 0
+      }
       const handler = (e) => {
         let hd = null
-        if (typeof e.webkitCompassHeading === 'number') hd = e.webkitCompassHeading
-        else if (e.absolute && typeof e.alpha === 'number') hd = 360 - e.alpha
-        else if (typeof e.alpha === 'number') hd = 360 - e.alpha
-        if (hd != null) setHeading(hd)
+        if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) hd = e.webkitCompassHeading
+        else if (typeof e.alpha === 'number' && e.alpha !== null) hd = 360 - e.alpha
+        if (hd == null) return
+        const a = screenAngle()
+        setHeading((((hd - a) % 360) + 360) % 360)
+        setSensed(true)
       }
       window.addEventListener('deviceorientationabsolute', handler, true)
       window.addEventListener('deviceorientation', handler, true)
       elRef.current = handler
       setListening(true)
     } catch {
-      setErr('البوصلة غير متاحة على هذا الجهاز — استخدم الزاوية المكتوبة أدناه')
+      setErr('البوصلة غير متاحة على هذا الجهاز — استخدم شريط الاتجاه اليدوي أدناه')
     }
   }
+
+  // تشغيل تلقائي على الأجهزة التي لا تحتاج إذنًا (أندرويد/سطح المكتب)
+  useEffect(() => {
+    const needsPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'
+    if (typeof DeviceOrientationEvent !== 'undefined' && !needsPerm) startCompass()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // فشل البث الحي ظهر: جاهز للاقتراح اليدوي
+  useEffect(() => {
+    if (!listening || sensed) return
+    const t = setTimeout(() => {
+      if (!sensedRef.current) setNeedManual(true)
+    }, 3500)
+    return () => clearTimeout(t)
+  }, [listening, sensed])
 
   useEffect(() => () => {
     if (elRef.current) {
@@ -68,7 +99,7 @@ export default function Qibla() {
 
   const bearing = pos ? qiblaBearing(pos.lat, pos.lon) : null
   const dist = pos ? haversine(pos.lat, pos.lon, KAABA.lat, KAABA.lon) : null
-  const rotation = heading != null ? bearing - heading : bearing
+  const effHeading = heading != null ? heading : manual   // الاتجاه الفعلي: حساس أو يدوي
 
   return (
     <div>
@@ -101,7 +132,7 @@ export default function Qibla() {
             <div style={{
               position: 'absolute', inset: 12, borderRadius: '50%',
               transition: 'transform .35s ease',
-              transform: `rotate(${heading != null ? -heading : 0}deg)`,
+              transform: `rotate(${-effHeading}deg)`,
             }}>
               <div style={{ position: 'absolute', left: '50%', top: 6, transform: 'translateX(-50%)', fontWeight: 800, color: 'var(--danger)', fontSize: 14 }}>ش</div>
               <div style={{ position: 'absolute', left: '50%', bottom: 6, transform: 'translateX(-50%)', fontWeight: 700, color: 'var(--muted)', fontSize: 14 }}>ج</div>
@@ -110,7 +141,7 @@ export default function Qibla() {
             </div>
             <div style={{
               position: 'absolute', inset: 0, transition: 'transform .35s ease',
-              transform: `rotate(${bearing != null ? bearing - (heading ?? 0) : 0}deg)`,
+              transform: `rotate(${bearing != null ? ((bearing - effHeading) % 360 + 360) % 360 : 0}deg)`,
             }}>
               <div style={{
                 position: 'absolute', left: '50%', top: 16, transform: 'translateX(-50%)',
@@ -151,13 +182,33 @@ export default function Qibla() {
             <button className="btn btn-green" style={{ marginTop: 18, padding: '12px 26px' }} onClick={startCompass}>
               <Icon name="compass" size={17} /> تفعيل البوصلة الحية
             </button>
-          ) : (
+          ) : sensed ? (
             <div style={{ marginTop: 16 }}>
               <span className="chip chip-green">
                 <Icon name="check" size={13} /> البوصلة تعمل — {heading != null ? Math.round(heading) + '°' : 'حرّك الجهاز...'}
               </span>
               <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 10, lineHeight: 1.9 }}>
                 وجّه أعلى الشاشة نحو الجهة التي يشير إليها مؤشر 🕋 — وأنت في اتجاه القبلة.
+              </div>
+            </div>
+          ) : (
+            <div style={{ marginTop: 16 }}>
+              <span className="chip chip-gold">
+                <Icon name="info" size={13} /> البوصلة: حرّك الجهاز بحركة8 — أو اضبط الاتجاه يدويًا
+              </span>
+            </div>
+          )}
+
+          {/* اتجاه يدوي — بديل حين لا تصل أحداث الحساس */}
+          {(!sensed || needManual) && (
+            <div style={{ marginTop: 14, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 14, padding: '12px 16px' }}>
+              <div style={{ fontSize: 12.5, fontWeight: 800, marginBottom: 8 }}>
+                اضبط اتجاه هاتفك يدويًا: <span style={{ color: 'var(--gold)' }}>{Math.round(manual)}°</span> — {fmtBearing(manual)}
+              </div>
+              <input type="range" min={0} max={359} value={manual} style={{ width: '100%', accentColor: 'var(--green)' }}
+                onChange={(e) => setManual(Number(e.target.value))} />
+              <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 6, lineHeight: 1.8 }}>
+                حرّك الشريط ليطابق الاتجاه الذي تنظر إليه الآن — وسيشير المؤشر نحو القبلة تلقائيًا.
               </div>
             </div>
           )}
