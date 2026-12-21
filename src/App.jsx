@@ -5,7 +5,7 @@ import { PrayerProvider, usePrayer } from './prayer-context.jsx'
 import { PlayerProvider, usePlayer } from './player.jsx'
 import Icon from './components/Icon.jsx'
 import { checkAdhanTrigger } from './lib/prayer.js'
-import { loadJSON, fmtTime } from './lib/data.js'
+import { loadJSON, fmtTime, BASE_URL } from './lib/data.js'
 
 import Welcome from './pages/Welcome.jsx'
 import Home from './pages/Home.jsx'
@@ -73,13 +73,13 @@ function AdhanEngine() {
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification(`حان الآن وقت صلاة ${p.ar}`, {
             body: 'سكينة — Sakinah',
-            icon: '/icon.png',
+            icon: `${BASE_URL}icon.png`,
           })
         }
       } catch {}
       // adhan audio — may be blocked until first interaction; fallback: prompt
       const adhan = settings.adhanId || 'makkah-haram'
-      const el = new Audio(`/audio/adhan/${adhan}.mp3`)
+      const el = new Audio(`${BASE_URL}audio/adhan/${adhan}.mp3`)
       audioRef.current = el
       el.play().then(() => setPending(null)).catch(() => setPending(p))
     }

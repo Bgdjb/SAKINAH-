@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { loadJSON } from '../lib/data.js'
+import { loadJSON, BASE_URL } from '../lib/data.js'
 import { useStore } from '../store.jsx'
 import { usePrayer } from '../prayer-context.jsx'
 import Icon from '../components/Icon.jsx'
@@ -19,7 +19,7 @@ export default function AdhanPage() {
   const play = (a) => {
     const el = audioRef.current || (audioRef.current = new Audio())
     if (playing === a.id && !el.paused) { el.pause(); return }
-    el.src = `/audio/adhan/${a.file}`
+    el.src = `${BASE_URL}audio/adhan/${a.file}`
     el.ontimeupdate = () => setProgress(el.duration ? (el.currentTime / el.duration) * 100 : 0)
     el.onended = () => { setPlaying(null); setProgress(0) }
     el.play().catch(() => {})

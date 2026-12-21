@@ -1,9 +1,14 @@
 // Data loaders + Quran helpers
 const cache = {}
 
+// Base path of the deployed app ('/' locally, '/SAKINAH-/' on GitHub Pages).
+// Guarded so test harnesses (esbuild CJS) still work.
+export const BASE_URL =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/'
+
 export async function loadJSON(name) {
   if (cache[name]) return cache[name]
-  const res = await fetch(`/data/${name}.json`)
+  const res = await fetch(`${BASE_URL}data/${name}.json`)
   if (!res.ok) throw new Error(`failed to load ${name}`)
   const data = await res.json()
   cache[name] = data
