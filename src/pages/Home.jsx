@@ -17,8 +17,9 @@ const TILES = [
   { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث', desc: 'أحاديث صحيحة مخرّجة', cls: '' },
   { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح', desc: 'البخاري ومسلم كاملًا', cls: 'green' },
   { to: '/fatwa', icon: 'fatwa', label: 'الفتاوى', desc: 'مختارات موثّقة بأرقامها', cls: '' },
+  { to: '/guide', icon: 'guide', label: 'دليل العبادة', desc: 'وضوء وصلاة بخطوات متحركة', cls: 'green' },
+  { to: '/assistant', icon: 'spark', label: 'اسأل سكينة', desc: 'بحث ذكي في المحتوى الموثّق', cls: '' },
   { to: '/game', icon: 'game', label: 'رحلة النور', desc: 'لعبة تعليمية: تعلّم واكتشف', cls: 'green' },
-  { to: '/studio', icon: 'studio', label: 'الاستديو', desc: 'تصميم ومستندات بأسلوب احترافي', cls: '' },
   { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: '' },
 ]
 

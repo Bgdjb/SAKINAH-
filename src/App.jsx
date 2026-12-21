@@ -21,9 +21,10 @@ import Virtues from './pages/Virtues.jsx'
 import Tasbih from './pages/Tasbih.jsx'
 import Settings from './pages/Settings.jsx'
 import NoorJourney from './game/NoorJourney.jsx'
-import Studio from './pages/Studio.jsx'
 import Hadith from './pages/Hadith.jsx'
 import Fatwa from './pages/Fatwa.jsx'
+import Guide from './pages/Guide.jsx'
+import Assistant from './pages/Assistant.jsx'
 
 const NAV = [
   { to: '/', icon: 'home', label: 'الرئيسية', end: true },
@@ -38,8 +39,9 @@ const NAV = [
   { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث' },
   { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح' },
   { to: '/fatwa', icon: 'fatwa', label: 'الفتاوى' },
+  { to: '/guide', icon: 'guide', label: 'دليل العبادة' },
+  { to: '/assistant', icon: 'spark', label: 'اسأل سكينة' },
   { to: '/game', icon: 'game', label: 'رحلة النور' },
-  { to: '/studio', icon: 'studio', label: 'الاستديو' },
   { to: '/tasbih', icon: 'beads', label: 'السبحة الإلكترونية' },
   { to: '/settings', icon: 'gear', label: 'الإعدادات' },
 ]
@@ -208,9 +210,10 @@ function Shell() {
           <Route path="/virtues" element={<Virtues />} />
           <Route path="/hadith" element={<Hadith />} />
           <Route path="/fatwa" element={<Fatwa />} />
+          <Route path="/guide" element={<Guide />} />
+          <Route path="/assistant" element={<Assistant />} />
           <Route path="/tasbih" element={<Tasbih />} />
           <Route path="/game" element={<NoorJourney />} />
-          <Route path="/studio" element={<Studio />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
       </main>

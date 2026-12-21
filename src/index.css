@@ -613,3 +613,13 @@ select.input { cursor: pointer; }
 @media (max-width: 520px) {
   .dz-ring, .dz-ring svg { width: 66px; height: 66px; }
 }
+
+/* ===== شرائح التصفية (مشاركة: الفتاوى/المساعد) ===== */
+.st-chip {
+  padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border-soft);
+  background: var(--surface-2); color: var(--text); font-family: var(--font-ui);
+  font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; white-space: nowrap;
+}
+.st-chip:hover { border-color: var(--border); background: var(--surface-3); }
+.st-chip.on, .st-chip:disabled { background: linear-gradient(135deg, rgba(216,179,91,.22), rgba(53,185,127,.16)); border-color: var(--gold); color: var(--gold-2); }
+.st-chip:disabled { opacity: .55; cursor: default; }
