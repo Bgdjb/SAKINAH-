@@ -15,7 +15,8 @@ const TILES = [
   { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة', desc: 'بوصلة دقيقة', cls: '' },
   { to: '/names', icon: 'crown', label: 'أسماء الله الحسنى', desc: '٩٩ اسمًا مع معانيها', cls: 'green' },
   { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث', desc: 'أحاديث صحيحة مخرّجة', cls: '' },
-  { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: 'green' },
+  { to: '/game', icon: 'game', label: 'رحلة النور', desc: 'لعبة تعليمية: تعلّم واكتشف', cls: 'green' },
+  { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: '' },
 ]
 
 function dayIndex() {
@@ -31,6 +32,7 @@ export default function Home() {
   const [tafsir, setTafsir] = useState(null)
   const [showTafsir, setShowTafsir] = useState(false)
   const [virtue, setVirtue] = useState(null)
+  const [chapters, setChapters] = useState(null)
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
@@ -42,12 +44,13 @@ export default function Home() {
     let alive = true
     ;(async () => {
       try {
-        const { quran, chapters } = await getQuran()
+        const { quran, chapters: chs } = await getQuran()
+        if (alive) setChapters(chs)
         const i = dayIndex()
         const s = (i % 114) + 1
         const ayas = quran[String(s)]
         const a = ayas[(i * 7) % ayas.length]
-        const meta = chapters[s - 1]
+        const meta = chs[s - 1]
         if (alive) setDaily({ ...a, surahName: meta.name })
         const v = await loadJSON('virtues')
         if (alive) setVirtue(v.cards[i % v.cards.length])
@@ -120,6 +123,26 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {/* continue reading */}
+      {settings.lastRead && (
+        <>
+          <div className="section-title">أكمل من حيث توقفت</div>
+          <div className="card" style={{ padding: '16px 20px', display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <b style={{ fontSize: 15.5 }}>
+                📖 سورة {chapters ? chapters[settings.lastRead.s - 1]?.name : '…'} — الآية {settings.lastRead.a}
+              </b>
+              <div style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 600, marginTop: 4 }}>
+                آخر موضع قراءة محفوظ تلقائيًا على جهازك
+              </div>
+            </div>
+            <Link to={`/quran/${settings.lastRead.s}?ayah=${settings.lastRead.a}`} className="btn btn-gold" style={{ textDecoration: 'none' }}>
+              متابعة القراءة <Icon name="chevL" size={16} />
+            </Link>
+          </div>
+        </>
+      )}
 
       {/* quick tiles */}
       <div className="section-title">أقسام التطبيق</div>

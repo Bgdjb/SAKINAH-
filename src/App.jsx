@@ -20,6 +20,7 @@ import Names from './pages/Names.jsx'
 import Virtues from './pages/Virtues.jsx'
 import Tasbih from './pages/Tasbih.jsx'
 import Settings from './pages/Settings.jsx'
+import NoorJourney from './game/NoorJourney.jsx'
 
 const NAV = [
   { to: '/', icon: 'home', label: 'الرئيسية', end: true },
@@ -32,6 +33,7 @@ const NAV = [
   { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة' },
   { to: '/names', icon: 'crown', label: 'أسماء الله الحسنى' },
   { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث' },
+  { to: '/game', icon: 'game', label: 'رحلة النور' },
   { to: '/tasbih', icon: 'beads', label: 'السبحة الإلكترونية' },
   { to: '/settings', icon: 'gear', label: 'الإعدادات' },
 ]
@@ -199,6 +201,7 @@ function Shell() {
           <Route path="/names" element={<Names />} />
           <Route path="/virtues" element={<Virtues />} />
           <Route path="/tasbih" element={<Tasbih />} />
+          <Route path="/game" element={<NoorJourney />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
       </main>

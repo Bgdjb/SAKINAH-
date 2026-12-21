@@ -15,12 +15,18 @@ export default function Quran() {
   const [results, setResults] = useState(null)
   const [tafsir, setTafsir] = useState(null)
   const [openTafsir, setOpenTafsir] = useState(null) // ayah number
-  const { settings, toggleBookmark } = useStore()
+  const { settings, set, toggleBookmark } = useStore()
   const player = usePlayer()
   const ayahRefs = useRef({})
 
   useEffect(() => { getQuran().then(setData).catch(() => {}) }, [])
   useEffect(() => { setTab(surah ? 'read' : 'list') }, [surah])
+
+  // remember last read position (surah + first visible ayah = surah entry point)
+  useEffect(() => {
+    if (surah) set({ lastRead: { s: Number(surah), a: Number(searchParams.get('ayah') || 1) } })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surah])
 
   const s = surah ? Number(surah) : null
   const meta = data && s ? data.chapters[s - 1] : null

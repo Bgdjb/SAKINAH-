@@ -3,3 +3,4 @@ dist/
 .DS_Store
 *.log
 scripts/_client_smoke.cjs
+scripts/_*.cjs
