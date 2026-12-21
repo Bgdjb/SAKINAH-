@@ -1,0 +1,113 @@
+import React, { useState } from 'react'
+import { getCoords, findMosques, directionsLink, haversine } from '../lib/geo.js'
+import { useStore } from '../store.jsx'
+import Icon from '../components/Icon.jsx'
+import { PageHead } from './Azkar.jsx'
+
+function fmtDist(km) {
+  if (km < 1) return `${Math.round(km * 1000)} م`
+  return `${km.toFixed(1)} كم`
+}
+
+export default function Mosques() {
+  const { settings, set } = useStore()
+  const [list, setList] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [radius, setRadius] = useState(3000)
+  const [center, setCenter] = useState(null)
+
+  const search = async (r = radius) => {
+    setBusy(true); setErr('')
+    try {
+      let c = center
+      if (!c) {
+        c = settings.lat != null ? { lat: settings.lat, lon: settings.lon } : await getCoords()
+        setCenter(c)
+        if (settings.lat == null) set({ lat: c.lat, lon: c.lon })
+      }
+      const l = await findMosques(c.lat, c.lon, r, 60)
+      setList(l)
+      if (l.length === 0) setErr(`لا توجد مساجد مسجلة ضمن ${fmtDist(r / 1000)} — جرّب مسافة أبعد`)
+    } catch (e) {
+      setErr('تعذّر جلب المساجد الآن (خوادم OpenStreetMap) — تأكد من الاتصال وأعد المحاولة')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const changeRadius = (r) => { setRadius(r); if (list) search(r) }
+
+  return (
+    <div>
+      <PageHead
+        title="أقرب المساجد"
+        desc="بحث مباشر عن مساجد ومراكز إسلامية حول موقعك من خريطة OpenStreetMap — مع المسافة واتجاه الوصول."
+        extra={
+          <button className="btn btn-green" onClick={() => search()} disabled={busy}>
+            <Icon name="gps" size={16} /> {busy ? 'جارٍ البحث...' : list ? 'تحديث البحث' : 'تحديد موقعي والبحث'}
+          </button>
+        }
+      />
+
+      <div className="card" style={{ padding: 14, marginBottom: 16, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>نطاق البحث:</span>
+        {[[1000, 'كم'], [3000, '٣ كم'], [5000, '٥ كم'], [10000, '١٠ كم']].map(([v, label]) => (
+          <button key={v} className={'btn ' + (radius === v ? 'btn-gold' : '')} style={{ padding: '7px 15px', fontSize: 13 }}
+            onClick={() => changeRadius(v)}>{label}</button>
+        ))}
+        {center && (
+          <span className="chip" style={{ marginRight: 'auto' }}>
+            <Icon name="pin" size={13} /> {settings.lat != null || settings.city ? `${settings.city || 'موقعك'}` : ''}
+          </span>
+        )}
+      </div>
+
+      {err && <div className="card" style={{ padding: 16, color: 'var(--danger)', fontWeight: 700, fontSize: 14, marginBottom: 14 }}>{err}</div>}
+      {busy && <div className="skeleton" style={{ height: 260 }} />}
+
+      {!busy && !list && !err && (
+        <div className="card" style={{ padding: 34, textAlign: 'center' }}>
+          <div style={{ fontSize: 44, marginBottom: 10 }}><Icon name="mosque" size={46} /></div>
+          <b style={{ fontSize: 16 }}>أقرب المساجد إليك</b>
+          <p style={{ color: 'var(--muted)', fontSize: 14, lineHeight: 2, marginTop: 8 }}>
+            اضغط الزر لتحديد موقعك تلقائيًا، وسنعرض المساجد الأقرب إليك مع المسافة وزر الاتجاهات.
+            <br />المصدر: خريطة OpenStreetMap المجاورة.
+          </p>
+        </div>
+      )}
+
+      {!busy && list && (
+        <div style={{ display: 'grid', gap: 10 }}>
+          {list.map((m, i) => (
+            <div key={m.id} className="list-row">
+              <div className="num-badge" style={{ borderColor: 'var(--green)' }}><span>{i + 1}</span></div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <b style={{ fontSize: 15.5 }}>{m.name}</b>
+                <div style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 600, marginTop: 3 }}>
+                  {m.type} · <b style={{ color: 'var(--gold)' }}>{fmtDist(m.dist)}</b>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <a className="btn" style={{ textDecoration: 'none', padding: '9px 13px', fontSize: 13 }}
+                  href={directionsLink(m.lat, m.lon)} target="_blank" rel="noreferrer">
+                  <Icon name="navigation" size={15} /> الاتجاهات
+                </a>
+                <a className="btn btn-ghost" style={{ textDecoration: 'none', padding: '9px 11px' }}
+                  href={`https://www.openstreetmap.org/?mlat=${m.lat}&mlon=${m.lon}#map=19/${m.lat}/${m.lon}`}
+                  target="_blank" rel="noreferrer" title="عرض على الخريطة">
+                  <Icon name="map" size={16} />
+                </a>
+              </div>
+            </div>
+          ))}
+          {list.length === 0 && (
+            <div className="card" style={{ padding: 24, textAlign: 'center', color: 'var(--muted)' }}>
+              لا توجد مساجد مسجلة قريبة — جرّب نطاقًا أوسع
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

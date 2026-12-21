@@ -1,0 +1,128 @@
+import React, { useEffect, useState } from 'react'
+import { loadJSON } from '../lib/data.js'
+import Icon from '../components/Icon.jsx'
+
+const CAT_COLORS = ['', 'green', 'gold', 'blue']
+
+function Item({ item, color }) {
+  const [count, setCount] = useState(0)
+  const target = item.count || 1
+  const done = count >= target
+  return (
+    <div className={'card ' + (done ? 'card-green' : color === 'gold' ? 'card-gold' : '')} style={{ padding: '18px 20px' }}>
+      <div className="quran-text" style={{ fontSize: 20, lineHeight: 2.3, textAlign: 'justify' }}>{item.text}</div>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
+        <button
+          className={'btn ' + (done ? 'btn-green' : 'btn-gold')}
+          style={{ padding: '8px 18px', minWidth: 130, fontVariantNumeric: 'tabular-nums' }}
+          onClick={() => setCount((c) => (c >= target ? 0 : c + 1))}
+        >
+          {done ? '✓ تم' : `التكرار ${count} / ${target}`}
+        </button>
+        {target > 1 && !done && (
+          <button className="btn btn-ghost" style={{ padding: '8px 10px' }} onClick={() => setCount(0)}>تصفير</button>
+        )}
+      </div>
+      {item.virtue && (
+        <div style={{ marginTop: 10, fontSize: 13.5, color: 'var(--muted)', lineHeight: 2 }}>
+          <Icon name="star" size={14} style={{ color: 'var(--gold)', verticalAlign: -2 }} /> {item.virtue}
+        </div>
+      )}
+      <div className="source-line">{item.source}</div>
+    </div>
+  )
+}
+
+export default function Azkar() {
+  const [data, setData] = useState(null)
+  const [cat, setCat] = useState(null)
+  const [showAll, setShowAll] = useState(false)
+  const [search, setSearch] = useState('')
+
+  useEffect(() => { loadJSON('azkar').then(setData).catch(() => {}) }, [])
+
+  const allItems = data ? data.categories.flatMap((c) => c.items.map((i) => ({ ...i, cat: c.title }))) : []
+  const filtered = search
+    ? allItems.filter((i) => i.text.includes(search) || (i.virtue || '').includes(search))
+    : []
+
+  if (!data) return <div className="skeleton" style={{ height: 500 }} />
+
+  if (showAll || filtered.length > 0) {
+    const items = filtered.length > 0 ? filtered : allItems
+    return (
+      <div>
+        <PageHead title="الأذكار" desc={data.note} onBack={search || showAll ? () => { setShowAll(false); setSearch('') } : null} />
+        <div className="card" style={{ padding: 12, marginBottom: 14 }}>
+          <input className="input" placeholder="🔍 ابحث في جميع الأذكار..." value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        {search && filtered.length === 0 && (
+          <div className="card" style={{ padding: 20, textAlign: 'center', color: 'var(--muted)' }}>لا توجد نتائج</div>
+        )}
+        <div style={{ display: 'grid', gap: 12 }}>
+          {items.map((it, i) => (
+            <div key={i}>
+              <div className="chip chip-gold" style={{ marginBottom: 8 }}>{it.cat}</div>
+              <Item item={it} />
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  const active = cat ? data.categories.find((c) => c.id === cat) : null
+  if (active) {
+    return (
+      <div>
+        <PageHead title={active.title} desc={active.desc} onBack={() => setCat(null)} />
+        <div style={{ display: 'grid', gap: 12 }}>
+          {active.items.map((it, i) => <Item key={i} item={it} />)}
+        </div>
+        <div className="card" style={{ marginTop: 16, padding: 14, textAlign: 'center', fontSize: 13, color: 'var(--muted)' }}>
+          مجموع تكرارات هذه الأذكار: <b style={{ color: 'var(--gold)' }}>
+            {active.items.reduce((s, i) => s + (i.count || 1), 0)} مرة
+          </b>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <PageHead title="الأذكار" desc={data.note} />
+      <div className="grid-3">
+        {data.categories.map((c, i) => (
+          <div key={c.id} className="tile" style={{ cursor: 'pointer' }} onClick={() => setCat(c.id)}>
+            <div className={'tile-ico ' + CAT_COLORS[i % CAT_COLORS.length]}><Icon name="azkar" /></div>
+            <b style={{ fontSize: 15 }}>{c.title}</b>
+            <span style={{ fontSize: 12, color: 'var(--muted)' }}>{c.items.length} ذكرًا · {c.desc}</span>
+          </div>
+        ))}
+        <div className="tile" style={{ cursor: 'pointer', borderStyle: 'dashed' }} onClick={() => setShowAll(true)}>
+          <div className="tile-ico"><Icon name="search" /></div>
+          <b style={{ fontSize: 15 }}>كل الأذكار</b>
+          <span style={{ fontSize: 12, color: 'var(--muted)' }}>عرض الكل مع البحث</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function PageHead({ title, desc, onBack, extra }) {
+  return (
+    <div style={{ marginBottom: 18 }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        {onBack && (
+          <button className="btn" onClick={onBack} style={{ padding: '9px 13px' }}>
+            <Icon name="chevR" size={16} />
+          </button>
+        )}
+        <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>{title}</h2>
+        <div style={{ flex: 1 }} />
+        {extra}
+      </div>
+      {desc && <div style={{ color: 'var(--muted)', fontSize: 13.5, marginTop: 7, lineHeight: 1.9, fontWeight: 600 }}>{desc}</div>}
+    </div>
+  )
+}

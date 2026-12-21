@@ -1,0 +1,25 @@
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { HashRouter } from 'react-router-dom'
+import App from './App.jsx'
+import { StoreProvider } from './store.jsx'
+import '@fontsource/cairo/300.css'
+import '@fontsource/cairo/400.css'
+import '@fontsource/cairo/500.css'
+import '@fontsource/cairo/600.css'
+import '@fontsource/cairo/700.css'
+import '@fontsource/cairo/800.css'
+import '@fontsource/amiri/400.css'
+import '@fontsource/amiri/700.css'
+import '@fontsource/amiri-quran/400.css'
+import './index.css'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <HashRouter>
+      <StoreProvider>
+        <App />
+      </StoreProvider>
+    </HashRouter>
+  </React.StrictMode>,
+)

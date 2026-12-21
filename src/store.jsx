@@ -1,0 +1,60 @@
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
+
+const KEY = 'sakinah-settings-v1'
+
+const defaults = {
+  onboarded: false,
+  isMuslim: true,
+  city: 'Giza',
+  country: 'Egypt',
+  lat: null,
+  lon: null,
+  method: 5,          // Egyptian General Authority of Survey
+  school: 0,          // 0 = Shafi, 1 = Hanafi
+  reciterId: 1,
+  adhanId: 'makkah-haram',
+  autoAdhan: true,
+  adhanAtPrayer: true,
+  theme: 'dark',
+  bookmarks: [],      // [{s, a}]
+  lastRead: { s: 1, a: 1 },
+  tasbihTotal: 0,
+}
+
+const StoreCtx = createContext(null)
+
+export function StoreProvider({ children }) {
+  const [settings, setSettings] = useState(() => {
+    try {
+      const raw = localStorage.getItem(KEY)
+      if (raw) return { ...defaults, ...JSON.parse(raw) }
+    } catch {}
+    return defaults
+  })
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(settings)) } catch {}
+    document.documentElement.setAttribute('data-theme', settings.theme)
+  }, [settings])
+
+  const set = useCallback((patch) => {
+    setSettings((s) => ({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) }))
+  }, [])
+
+  const toggleBookmark = useCallback((s, a) => {
+    setSettings((st) => {
+      const has = st.bookmarks.some((b) => b.s === s && b.a === a)
+      return { ...st, bookmarks: has ? st.bookmarks.filter((b) => !(b.s === s && b.a === a)) : [...st.bookmarks, { s, a }] }
+    })
+  }, [])
+
+  return (
+    <StoreCtx.Provider value={{ settings, set, toggleBookmark }}>
+      {children}
+    </StoreCtx.Provider>
+  )
+}
+
+export function useStore() {
+  return useContext(StoreCtx)
+}

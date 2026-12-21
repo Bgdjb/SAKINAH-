@@ -1,0 +1,60 @@
+import React, { useEffect, useState } from 'react'
+import { loadJSON } from '../lib/data.js'
+import Icon from '../components/Icon.jsx'
+import { PageHead } from './Azkar.jsx'
+
+export default function Duas() {
+  const [data, setData] = useState(null)
+  const [search, setSearch] = useState('')
+
+  useEffect(() => { loadJSON('duas').then(setData).catch(() => {}) }, [])
+
+  if (!data) return <div className="skeleton" style={{ height: 500 }} />
+
+  const match = (i) =>
+    !search || i.text.includes(search) || i.title.includes(search) ||
+    (i.note || '').includes(search) || (i.source || '').includes(search)
+
+  const total = data.groups.reduce((s, g) => s + g.items.filter(match).length, 0)
+
+  return (
+    <div>
+      <PageHead title="الأدعية" desc="أدعية قرآنية ونبوية — نصها كما ورد، ومصدرها مذكور تحت كل دعاء." />
+      <div className="card" style={{ padding: 12, marginBottom: 16 }}>
+        <input className="input" placeholder="🔍 ابحث في الأدعية..." value={search} onChange={(e) => setSearch(e.target.value)} />
+      </div>
+      {search && total === 0 && (
+        <div className="card" style={{ padding: 20, textAlign: 'center', color: 'var(--muted)' }}>لا توجد نتائج</div>
+      )}
+
+      {data.groups.map((g) => {
+        const items = g.items.filter(match)
+        if (items.length === 0) return null
+        return (
+          <div key={g.id} style={{ marginBottom: 26 }}>
+            <div className="section-title">
+              {g.icon && <Icon name={g.icon} size={17} style={{ color: 'var(--gold)', verticalAlign: -3 }} />} {g.title}
+              <span style={{ color: 'var(--muted)', fontSize: 13, fontWeight: 700, marginRight: 8 }}>{g.desc}</span>
+            </div>
+            <div style={{ display: 'grid', gap: 12 }}>
+              {items.map((it, i) => (
+                <div key={i} className="card" style={{ padding: '20px 24px' }}>
+                  <b style={{ color: 'var(--green)', fontSize: 15 }}>{it.title}</b>
+                  <div className="quote" style={{ fontSize: 20, lineHeight: 2.3, textAlign: 'justify', margin: '10px 0' }}>
+                    {it.text}
+                  </div>
+                  {it.note && (
+                    <div style={{ fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.95 }}>
+                      <Icon name="info" size={14} style={{ verticalAlign: -2.5, color: 'var(--gold)' }} /> {it.note}
+                    </div>
+                  )}
+                  <div className="source-line">{it.source}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}

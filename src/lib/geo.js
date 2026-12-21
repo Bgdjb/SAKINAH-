@@ -1,0 +1,96 @@
+// Geolocation, Qibla, nearest mosques (OpenStreetMap Overpass)
+
+export function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371
+  const toRad = (d) => (d * Math.PI) / 180
+  const dLat = toRad(lat2 - lat1)
+  const dLon = toRad(lon2 - lon1)
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2
+  return 2 * R * Math.asin(Math.sqrt(a))
+}
+
+// bearing from (lat,lon) to the Kaaba
+export function qiblaBearing(lat, lon) {
+  const toRad = (d) => (d * Math.PI) / 180
+  const toDeg = (r) => (r * 180) / Math.PI
+  const φ1 = toRad(lat), λ1 = toRad(lon)
+  const φ2 = toRad(21.4225), λ2 = toRad(39.8262)
+  const y = Math.sin(λ2 - λ1)
+  const x = Math.cos(φ1) * Math.tan(φ2) - Math.sin(φ1) * Math.cos(λ2 - λ1)
+  return (toDeg(Math.atan2(y, x)) + 360) % 360
+}
+
+export function getCoords() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('no-geo'))
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      (err) => reject(err),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+    )
+  })
+}
+
+export async function reverseGeocode(lat, lon) {
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=ar`
+  const res = await fetch(url, { headers: { Accept: 'application/json' } })
+  if (!res.ok) throw new Error('geocode failed')
+  const j = await res.json()
+  const a = j.address || {}
+  const city = a.city || a.town || a.village || a.county || a.state || ''
+  const country = a.country || ''
+  return { city, country, display: j.display_name }
+}
+
+const OVERPASS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+]
+
+export async function findMosques(lat, lon, radius = 5000, limit = 60) {
+  const query = `[out:json][timeout:25];
+(
+  node["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon});
+  way["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon});
+);
+out center ${limit};`
+  let lastErr
+  for (const base of OVERPASS) {
+    try {
+      const res = await fetch(base, {
+        method: 'POST',
+        body: 'data=' + encodeURIComponent(query),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      })
+      if (!res.ok) throw new Error('http ' + res.status)
+      const j = await res.json()
+      const list = (j.elements || []).map((e) => {
+        const mlat = e.lat ?? e.center?.lat
+        const mlon = e.lon ?? e.center?.lon
+        const tags = e.tags || {}
+        return {
+          id: e.id,
+          name: tags['name:ar'] || tags.name || 'مسجد',
+          lat: mlat,
+          lon: mlon,
+          dist: haversine(lat, lon, mlat, mlon),
+          type: tags.building === 'mosque' ? 'مسجد' : 'مكان للصلاة',
+        }
+      })
+      list.sort((a, b) => a.dist - b.dist)
+      return list
+    } catch (e) {
+      lastErr = e
+    }
+  }
+  throw lastErr || new Error('overpass failed')
+}
+
+export function mapsLink(name, lat, lon) {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}&query_place=${encodeURIComponent(name)}`
+}
+export function directionsLink(lat, lon) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`
+}

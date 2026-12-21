@@ -1,0 +1,172 @@
+import React, { useState } from 'react'
+import { useStore } from '../store.jsx'
+import { getCoords, reverseGeocode } from '../lib/geo.js'
+import { METHODS } from '../lib/prayer.js'
+import { usePrayer } from '../prayer-context.jsx'
+import { usePlayer } from '../player.jsx'
+import Icon from '../components/Icon.jsx'
+import { PageHead } from './Azkar.jsx'
+
+export default function Settings() {
+  const { settings, set } = useStore()
+  const prayer = usePrayer()
+  const player = usePlayer()
+  const [city, setCity] = useState(settings.city)
+  const [country, setCountry] = useState(settings.country)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+
+  const saveCity = () => {
+    if (!city.trim() || !country.trim()) return
+    set({ city: city.trim(), country: country.trim(), lat: null, lon: null })
+    setMsg('✓ حُفظت المدينة — جارٍ تحديث المواقيت')
+    setTimeout(() => setMsg(''), 2500)
+  }
+
+  const useGps = async () => {
+    setBusy(true); setMsg('')
+    try {
+      const c = await getCoords()
+      const r = await reverseGeocode(c.lat, c.lon)
+      set({ lat: c.lat, lon: c.lon, city: r.city || settings.city, country: r.country || settings.country })
+      setCity(r.city || settings.city); setCountry(r.country || settings.country)
+      setMsg('✓ حُدّث الموقع تلقائيًا')
+    } catch {
+      setMsg('تعذّر تحديد الموقع — تأكد من السماح للموقع للمتصفح')
+    } finally {
+      setBusy(false)
+      setTimeout(() => setMsg(''), 3000)
+    }
+  }
+
+  const toggleTheme = () => set({ theme: settings.theme === 'dark' ? 'light' : 'dark' })
+
+  const reset = () => {
+    if (confirm('هل تريد إعادة ضبط كل إعدادات التطبيق؟')) {
+      localStorage.clear()
+      location.reload()
+    }
+  }
+
+  return (
+    <div>
+      <PageHead title="الإعدادات" desc="الموقع وطريقة الحساب والقارئ والأذان والمظهر." />
+
+      <div style={{ display: 'grid', gap: 16 }}>
+        {/* location */}
+        <div className="card" style={{ padding: '18px 22px' }}>
+          <b style={{ fontSize: 15.5, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <Icon name="pin" size={18} style={{ color: 'var(--gold)' }} /> الموقع
+          </b>
+          <div className="grid-2">
+            <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>
+              المدينة
+              <input className="input" style={{ marginTop: 6 }} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Giza" />
+            </label>
+            <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>
+              الدولة
+              <input className="input" style={{ marginTop: 6 }} value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Egypt" />
+            </label>
+          </div>
+          <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+            <button className="btn btn-green" onClick={useGps} disabled={busy}>
+              <Icon name="gps" size={16} /> {busy ? 'جارٍ التحديد...' : 'تحديد تلقائيًا'}
+            </button>
+            <button className="btn btn-gold" onClick={saveCity}>حفظ المدينة</button>
+            {settings.lat != null && (
+              <span className="chip">إحداثيات محفوظة: {settings.lat.toFixed(3)}, {settings.lon.toFixed(3)}</span>
+            )}
+          </div>
+          {msg && <div style={{ marginTop: 10, fontSize: 13.5, fontWeight: 700, color: 'var(--green)' }}>{msg}</div>}
+        </div>
+
+        {/* prayer calc */}
+        <div className="card" style={{ padding: '18px 22px' }}>
+          <b style={{ fontSize: 15.5, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <Icon name="clock" size={18} style={{ color: 'var(--gold)' }} /> حساب المواقيت
+          </b>
+          <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>
+            طريقة الحساب
+            <select className="input" style={{ marginTop: 6 }} value={settings.method}
+              onChange={(e) => set({ method: Number(e.target.value) })}>
+              {METHODS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+          </label>
+          <div style={{ display: 'flex', gap: 10, marginTop: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>مذهب العصر:</span>
+            <button className={'btn ' + (settings.school === 0 ? 'btn-green' : '')} style={{ padding: '8px 18px' }}
+              onClick={() => set({ school: 0 })}>شافعي</button>
+            <button className={'btn ' + (settings.school === 1 ? 'btn-green' : '')} style={{ padding: '8px 18px' }}
+              onClick={() => set({ school: 1 })}>حنفي</button>
+          </div>
+          <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 12 }}>
+            المواقيت الحالية لـ{settings.city}: {prayer.times ? Object.entries(prayer.times).map(([k, v]) => `${k} ${v}`).join(' · ') : '…'}
+          </div>
+        </div>
+
+        {/* reciter */}
+        <div className="card" style={{ padding: '18px 22px' }}>
+          <b style={{ fontSize: 15.5, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <Icon name="mic" size={18} style={{ color: 'var(--gold)' }} /> القارئ المفضل (٤٠ قارئًا)
+          </b>
+          <select className="input" value={settings.reciterId} onChange={(e) => player.setReciter(Number(e.target.value))}>
+            {player.reciters.map((r) => (
+              <option key={r.id} value={r.id}>{r.nameAr}{r.islamic ? ' ★' : ''}</option>
+            ))}
+          </select>
+          <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 8 }}>
+            ★ = يدعم الاستماع آية آية مع تحديد الآية المسموعة. يمكنك تغييره أيضًا من داخل المصحف.
+          </div>
+        </div>
+
+        {/* adhan */}
+        <div className="card" style={{ padding: '18px 22px' }}>
+          <b style={{ fontSize: 15.5, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <Icon name="adhan" size={18} style={{ color: 'var(--gold)' }} /> الأذان التلقائي
+          </b>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button className={'btn ' + (settings.autoAdhan ? 'btn-green' : '')} style={{ padding: '10px 18px' }}
+              onClick={() => set({ autoAdhan: !settings.autoAdhan })}>
+              <Icon name="bell" size={16} /> {settings.autoAdhan ? 'الأذان التلقائي مُفعّل' : 'تفعيل الأذان التلقائي'}
+            </button>
+            <span className="chip">الأذان: {settings.adhanId}</span>
+            <a href="#/adhan" className="btn" style={{ textDecoration: 'none' }}>تغيير صوت الأذان</a>
+          </div>
+          <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 10, lineHeight: 1.9 }}>
+            عند دخول وقت كل صلاة يُشغَّل الأذان المختار تلقائيًا مع إشعار في الجهاز.
+          </div>
+        </div>
+
+        {/* appearance */}
+        <div className="card" style={{ padding: '18px 22px' }}>
+          <b style={{ fontSize: 15.5, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <Icon name="theme" size={18} style={{ color: 'var(--gold)' }} /> المظهر
+          </b>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button className={'btn ' + (settings.theme === 'dark' ? 'btn-gold' : '')} style={{ padding: '10px 22px' }}
+              onClick={() => set({ theme: 'dark' })}><Icon name="moon" size={16} /> داكن</button>
+            <button className={'btn ' + (settings.theme === 'light' ? 'btn-gold' : '')} style={{ padding: '10px 22px' }}
+              onClick={() => set({ theme: 'light' })}><Icon name="sun" size={16} /> فاتح</button>
+          </div>
+        </div>
+
+        {/* danger / info */}
+        <div className="card" style={{ padding: '18px 22px' }}>
+          <b style={{ fontSize: 15.5, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+            <Icon name="info" size={18} style={{ color: 'var(--gold)' }} /> عن التطبيق
+          </b>
+          <div style={{ fontSize: 13.5, color: 'var(--muted)', lineHeight: 2.1 }}>
+            <b style={{ color: 'var(--text)' }}>سكينة — Sakinah</b> — تطبيق إسلامي شامل: المصحف بتشريكه الكامل،
+            التفسير الميسر (مجمع الملك فهد)، ٤٠ قارئًا، الأذكار والأدعية بأسانيدها، ٢٦ أذانًا بصوت أشهر المؤذنين،
+            مواقيت الصلاة مع العدّاد التلقائي، أقرب المساجد، اتجاه القبلة، أسماء الله الحسنى، والفضائل — كل نص
+            ديني مرفق بمصدره.
+            <br />المواقيت: Aladhan API · المساجد: OpenStreetMap · المصحف والتفسير: مصادر موثوقة مفتوحة.
+          </div>
+          <button className="btn" style={{ marginTop: 14, color: 'var(--danger)' }} onClick={reset}>
+            <Icon name="refresh" size={15} /> إعادة ضبط التطبيق
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
