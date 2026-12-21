@@ -1,0 +1,211 @@
+[
+ {
+  "id": "makkah-haram",
+  "file": "makkah-haram.mp3",
+  "title": "أذان الحرم المكي",
+  "place": "المسجد الحرام — مكة المكرمة",
+  "muezzin": "الشيخ علي بن أحمد ملا — مُؤذن الحرم المكي",
+  "tag": "haram",
+  "isDefault": true
+ },
+ {
+  "id": "makkah-fajr",
+  "file": "makkah-fajr.mp3",
+  "title": "أذان الفجر بالحرم المكي",
+  "place": "المسجد الحرام — مكة المكرمة",
+  "muezzin": "من مُؤذني الحرم المكي",
+  "tag": "fajr"
+ },
+ {
+  "id": "madinah-haram-1",
+  "file": "madinah-haram-1.mp3",
+  "title": "أذان الحرم المدني (١)",
+  "place": "المسجد النبوي — المدينة المنورة",
+  "muezzin": "من مُؤذني الحرم المدني",
+  "tag": "haram"
+ },
+ {
+  "id": "madinah-haram-2",
+  "file": "madinah-haram-2.mp3",
+  "title": "أذان الحرم المدني (٢)",
+  "place": "المسجد النبوي — المدينة المنورة",
+  "muezzin": "من مُؤذني الحرم المدني",
+  "tag": "haram"
+ },
+ {
+  "id": "madinah-fajr",
+  "file": "madinah-fajr.mp3",
+  "title": "أذان الفجر بالحرم المدني",
+  "place": "المسجد النبوي — المدينة المنورة",
+  "muezzin": "من مُؤذني الحرم المدني",
+  "tag": "fajr"
+ },
+ {
+  "id": "aqsa",
+  "file": "aqsa.mp3",
+  "title": "أذان المسجد الأقصى",
+  "place": "المسجد الأقصى — القدس",
+  "muezzin": "من مُؤذني المسجد الأقصى",
+  "tag": "haram"
+ },
+ {
+  "id": "cairo-fajr",
+  "file": "cairo-fajr.mp3",
+  "title": "أذان الفجر — القاهرة",
+  "place": "القاهرة — مصر",
+  "muezzin": "من مُؤذني القاهرة",
+  "tag": "fajr"
+ },
+ {
+  "id": "abdulbasit",
+  "file": "abdulbasit.mp3",
+  "title": "أذان الشيخ عبد الباسط عبد الصمد",
+  "place": "مصر",
+  "muezzin": "الشيخ عبد الباسط عبد الصمد",
+  "tag": "reciter"
+ },
+ {
+  "id": "abdulbasit-cairo",
+  "file": "abdulbasit-cairo.mp3",
+  "title": "أذان الشيخ عبد الباسط عبد الصمد — القاهرة",
+  "place": "القاهرة — مصر",
+  "muezzin": "الشيخ عبد الباسط عبد الصمد",
+  "tag": "reciter"
+ },
+ {
+  "id": "hussary",
+  "file": "hussary.mp3",
+  "title": "أذان الشيخ محمود خليل الحصري",
+  "place": "القاهرة — مصر",
+  "muezzin": "الشيخ محمود خليل الحصري",
+  "tag": "reciter"
+ },
+ {
+  "id": "minshawi",
+  "file": "minshawi.mp3",
+  "title": "أذان الشيخ محمد صديق المنشاوي",
+  "place": "مصر",
+  "muezzin": "الشيخ محمد صديق المنشاوي",
+  "tag": "reciter"
+ },
+ {
+  "id": "mustafa-ismail",
+  "file": "mustafa-ismail.mp3",
+  "title": "أذان الشيخ مصطفى إسماعيل",
+  "place": "مصر",
+  "muezzin": "الشيخ مصطفى إسماعيل",
+  "tag": "reciter"
+ },
+ {
+  "id": "refaat",
+  "file": "refaat.mp3",
+  "title": "أذان الشيخ محمد رفعت",
+  "place": "القاهرة — مصر",
+  "muezzin": "الشيخ محمد رفعت",
+  "tag": "reciter"
+ },
+ {
+  "id": "naiinaa",
+  "file": "naiinaa.mp3",
+  "title": "أذان الشيخ أحمد نعينع",
+  "place": "مصر",
+  "muezzin": "الشيخ أحمد نعينع",
+  "tag": "reciter"
+ },
+ {
+  "id": "abul-ainain",
+  "file": "abul-ainain.mp3",
+  "title": "أذان الشيخ أبو العينين شعيشع",
+  "place": "القاهرة — مصر",
+  "muezzin": "الشيخ أبو العينين شعيشع",
+  "tag": "reciter"
+ },
+ {
+  "id": "turkey",
+  "file": "turkey.mp3",
+  "title": "أذان تركيا",
+  "place": "تركيا",
+  "muezzin": "من مُؤذني تركيا",
+  "tag": "country"
+ },
+ {
+  "id": "syria",
+  "file": "syria.mp3",
+  "title": "أذان سوريا",
+  "place": "سوريا",
+  "muezzin": "من مُؤذني سوريا",
+  "tag": "country"
+ },
+ {
+  "id": "kuwait",
+  "file": "kuwait.mp3",
+  "title": "أذان الكويت",
+  "place": "الكويت",
+  "muezzin": "من مُؤذني الكويت",
+  "tag": "country"
+ },
+ {
+  "id": "kuwait-fajr",
+  "file": "kuwait-fajr.mp3",
+  "title": "أذان الفجر — الكويت",
+  "place": "الكويت",
+  "muezzin": "من مُؤذني الكويت",
+  "tag": "fajr"
+ },
+ {
+  "id": "india",
+  "file": "india.mp3",
+  "title": "أذان الهند",
+  "place": "الهند",
+  "muezzin": "من مُؤذني الهند",
+  "tag": "country"
+ },
+ {
+  "id": "indonesia",
+  "file": "indonesia.mp3",
+  "title": "أذان إندونيسيا",
+  "place": "إندونيسيا",
+  "muezzin": "من مُؤذني إندونيسيا",
+  "tag": "country"
+ },
+ {
+  "id": "pakistan",
+  "file": "pakistan.mp3",
+  "title": "أذان باكستان",
+  "place": "باكستان",
+  "muezzin": "من مُؤذني باكستان",
+  "tag": "country"
+ },
+ {
+  "id": "malaysia",
+  "file": "malaysia.mp3",
+  "title": "أذان ماليزيا",
+  "place": "ماليزيا",
+  "muezzin": "من مُؤذني ماليزيا",
+  "tag": "country"
+ },
+ {
+  "id": "tunisia",
+  "file": "tunisia.mp3",
+  "title": "أذان تونس",
+  "place": "تونس",
+  "muezzin": "من مُؤذني تونس",
+  "tag": "country"
+ },
+ {
+  "id": "muscat",
+  "file": "muscat.mp3",
+  "title": "أذان مسقط",
+  "place": "مسقط — سلطنة عُمان",
+  "muezzin": "من مُؤذني مسقط",
+  "tag": "country"
+ },
+ {
+  "id": "dubai",
+  "file": "dubai.mp3",
+  "title": "أذان دبي",
+  "place": "دبي — الإمارات العربية المتحدة",
+  "muezzin": "من مُؤذني دبي",
+  "tag": "country"
+ }
+]

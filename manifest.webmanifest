@@ -1,0 +1,15 @@
+{
+  "name": "Sakinah — سكينة",
+  "short_name": "سكينة",
+  "description": "المصحف الشريف والتفسير و40 قارئًا والأذكار والأدعية والأذانات ومواقيت الصلاة وأقرب المساجد والقبلة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1410",
+  "theme_color": "#0a1410",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

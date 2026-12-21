@@ -1,0 +1,335 @@
+[
+ {
+  "id": 1,
+  "name": "Abdulbasit Abdulsamad",
+  "nameAr": "عبد الباسط عبد الصمد",
+  "note": "مرتل",
+  "mp3quran": "https://server7.mp3quran.net/basit/",
+  "islamic": "ar.abdulsamad",
+  "quranicaudio": "abdul_basit_murattal/"
+ },
+ {
+  "id": 2,
+  "name": "Abdulrahman Alsudaes",
+  "nameAr": "عبدالرحمن السديس",
+  "note": "",
+  "mp3quran": "https://server11.mp3quran.net/sds/",
+  "islamic": "ar.abdurrahmaansudais",
+  "quranicaudio": "abdurrahmaan_as-sudays/"
+ },
+ {
+  "id": 3,
+  "name": "Mishary Alafasi",
+  "nameAr": "مشاري راشد العفاسي",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/afs/",
+  "islamic": "ar.alafasy",
+  "quranicaudio": "mishaari_raashid_al_3afaasee/"
+ },
+ {
+  "id": 4,
+  "name": "Mahmoud Khalil Al-Hussary",
+  "nameAr": "محمود خليل الحصري",
+  "note": "مرتل",
+  "mp3quran": "https://server13.mp3quran.net/husr/",
+  "islamic": "ar.husary",
+  "quranicaudio": "mahmood_khaleel_al-husaree/"
+ },
+ {
+  "id": 5,
+  "name": "Mohammed Siddiq Al-Minshawi",
+  "nameAr": "محمد صديق المنشاوي",
+  "note": "مرتل",
+  "mp3quran": "https://server10.mp3quran.net/minsh/",
+  "quranicaudio": "muhammad_siddeeq_al-minshaawee/"
+ },
+ {
+  "id": 6,
+  "name": "Saud Al-Shuraim",
+  "nameAr": "سعود الشريم",
+  "note": "",
+  "mp3quran": "https://server7.mp3quran.net/shur/",
+  "islamic": "ar.saoodshuraym",
+  "quranicaudio": "sa3ood_al-shuraym/"
+ },
+ {
+  "id": 7,
+  "name": "Maher Al Meaqli",
+  "nameAr": "ماهر المعيقلى",
+  "note": "",
+  "mp3quran": "https://server12.mp3quran.net/maher/",
+  "islamic": "ar.mahermuaiqly",
+  "quranicaudio": "maher_almu3aiqly/year1424-1425/"
+ },
+ {
+  "id": 8,
+  "name": "Ahmad Al-Ajmy",
+  "nameAr": "أحمد بن علي العجمي",
+  "note": "",
+  "mp3quran": "https://server10.mp3quran.net/ajm/",
+  "islamic": "ar.ahmedajamy",
+  "quranicaudio": "ahmed_ibn_3ali_al-3ajamy/"
+ },
+ {
+  "id": 9,
+  "name": "Ali Alhuthaifi",
+  "nameAr": "علي عبدالرحمن الحذيفي",
+  "note": "",
+  "mp3quran": "https://server9.mp3quran.net/hthfi/",
+  "islamic": "ar.hudhaify",
+  "quranicaudio": "huthayfi/"
+ },
+ {
+  "id": 10,
+  "name": "Abdullah Basfer",
+  "nameAr": "عبدالله بصفر",
+  "note": "",
+  "mp3quran": "https://server6.mp3quran.net/bsfr/",
+  "islamic": "ar.abdullahbasfar",
+  "quranicaudio": "abdullaah_basfar/"
+ },
+ {
+  "id": 11,
+  "name": "Shaik Abu Bakr Al Shatri",
+  "nameAr": "أبو بكر الشاطرى",
+  "note": "",
+  "mp3quran": "https://server11.mp3quran.net/shatri/",
+  "islamic": "ar.shaatree",
+  "quranicaudio": "abu_bakr_ash-shaatree/"
+ },
+ {
+  "id": 12,
+  "name": "Mohammed Ayyub",
+  "nameAr": "محمد أيوب",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/ayyub/",
+  "islamic": "ar.muhammadayyoub",
+  "quranicaudio": "muhammad_ayyoob/"
+ },
+ {
+  "id": 13,
+  "name": "Mohammed Jibreel",
+  "nameAr": "محمد جبريل",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/jbrl/",
+  "islamic": "ar.muhammadjibreel",
+  "quranicaudio": "muhammad_jibreel/complete/"
+ },
+ {
+  "id": 14,
+  "name": "Saad Al-Ghamdi",
+  "nameAr": "سعد الغامدي",
+  "note": "",
+  "mp3quran": "https://server7.mp3quran.net/s_gmd/",
+  "quranicaudio": "sa3d_al-ghaamidi/complete/"
+ },
+ {
+  "id": 15,
+  "name": "Hani Arrifai",
+  "nameAr": "هاني الرفاعي",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/hani/",
+  "islamic": "ar.hanirifai",
+  "quranicaudio": "rifai/"
+ },
+ {
+  "id": 16,
+  "name": "Ibrahim Al-Akdar",
+  "nameAr": "إبراهيم الأخضر",
+  "note": "",
+  "mp3quran": "https://server6.mp3quran.net/akdr/",
+  "islamic": "ar.ibrahimakhbar",
+  "quranicaudio": "ibrahim_al_akhdar/"
+ },
+ {
+  "id": 17,
+  "name": "Nasser Alqatami",
+  "nameAr": "ناصر القحطاني",
+  "note": "",
+  "mp3quran": "https://server6.mp3quran.net/qtm/",
+  "quranicaudio": "nasser_bin_ali_alqatami/"
+ },
+ {
+  "id": 18,
+  "name": "Slaah Bukhatir",
+  "nameAr": "صلح بوخاطر",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/bu_khtr/",
+  "quranicaudio": "salaah_bukhaatir/"
+ },
+ {
+  "id": 19,
+  "name": "Abdullah Al-Johany",
+  "nameAr": "عبدالله عواد الجهني",
+  "note": "",
+  "mp3quran": "https://server13.mp3quran.net/jhn/",
+  "quranicaudio": "abdullaah_3awwaad_al-juhaynee/"
+ },
+ {
+  "id": 20,
+  "name": "Abdulmohsen Al-Qasim",
+  "nameAr": "عبد المحسن القاسم",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/qasm/",
+  "quranicaudio": "abdul_muhsin_alqasim/"
+ },
+ {
+  "id": 21,
+  "name": "Abdullah Al-Mattrod",
+  "nameAr": "عبد الله المطرود",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/mtrod/",
+  "quranicaudio": "abdullah_matroud/"
+ },
+ {
+  "id": 22,
+  "name": "Ali Hajjaj Alsouasi",
+  "nameAr": "علي حجاج السواسي",
+  "note": "",
+  "mp3quran": "https://server9.mp3quran.net/hajjaj/",
+  "quranicaudio": "ali_hajjaj_alsouasi/"
+ },
+ {
+  "id": 23,
+  "name": "Ahmad Alhuthaifi",
+  "nameAr": "أحمد الحذيفي",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/ahmad_huth/",
+  "quranicaudio": "ahmad_alhuthayfi/"
+ },
+ {
+  "id": 24,
+  "name": "Adel Al-Khalbany",
+  "nameAr": "عادل الخلباني",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/a_klb/",
+  "quranicaudio": "adel_kalbani/"
+ },
+ {
+  "id": 25,
+  "name": "Khalid Algamdi",
+  "nameAr": "خالد الغامدي",
+  "note": "",
+  "mp3quran": "https://server6.mp3quran.net/ghamdi/",
+  "quranicaudio": "khalid_alghamdi/"
+ },
+ {
+  "id": 26,
+  "name": "Mohammed Al-Lohaidan",
+  "nameAr": "محمد اللحيدان",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/lhdan/",
+  "quranicaudio": "muhammad_alhaidan/"
+ },
+ {
+  "id": 27,
+  "name": "Ibrahim Al-Jebreen",
+  "nameAr": "إبراهيم الجبرين",
+  "note": "",
+  "mp3quran": "https://server6.mp3quran.net/jbreen/",
+  "quranicaudio": "jibreen/"
+ },
+ {
+  "id": 28,
+  "name": "Khaled Al-Qahtani",
+  "nameAr": "خالد القحطاني",
+  "note": "",
+  "mp3quran": "https://server10.mp3quran.net/qht/",
+  "quranicaudio": "khaalid_al-qahtaanee/"
+ },
+ {
+  "id": 29,
+  "name": "Yasser Al-Dosari",
+  "nameAr": "ياسر الدوسري",
+  "note": "",
+  "mp3quran": "https://server11.mp3quran.net/yasser/",
+  "quranicaudio": "yasser_ad-dussary/"
+ },
+ {
+  "id": 30,
+  "name": "Bandar Balilah",
+  "nameAr": "بندر بليلة",
+  "note": "",
+  "mp3quran": "https://server6.mp3quran.net/balilah/",
+  "quranicaudio": "bandar_baleela/"
+ },
+ {
+  "id": 31,
+  "name": "Abdul Aziz Al-Ahmad",
+  "nameAr": "عبدالعزيز الحمد",
+  "note": "",
+  "mp3quran": "https://server11.mp3quran.net/a_ahmed/",
+  "quranicaudio": "abdulazeez_al-ahmad/"
+ },
+ {
+  "id": 32,
+  "name": "Abdulkareem Alhazmi",
+  "nameAr": "عبد الكريم الحازمي",
+  "note": "",
+  "mp3quran": "https://server16.mp3quran.net/a_alhazmi/Rewayat-Hafs-A-n-Assem/",
+  "quranicaudio": "abdulkareem_al_hazmi/"
+ },
+ {
+  "id": 33,
+  "name": "Mahmoud Ali  Albanna",
+  "nameAr": "محمود علي البنا",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/bna/",
+  "quranicaudio": "mahmood_ali_albana/"
+ },
+ {
+  "id": 34,
+  "name": "Ahmad Nauina",
+  "nameAr": "أحمد نعينع",
+  "note": "",
+  "mp3quran": "https://server11.mp3quran.net/ahmad_nu/",
+  "quranicaudio": "ahmad_nauina/"
+ },
+ {
+  "id": 35,
+  "name": "Mohammad Al-Tablaway",
+  "nameAr": "محمد الطبلاوي",
+  "note": "",
+  "mp3quran": "https://server12.mp3quran.net/tblawi/",
+  "quranicaudio": "mohammad_altablawi/"
+ },
+ {
+  "id": 36,
+  "name": "Nabil Al Rifay",
+  "nameAr": "نبيل الرفاعي",
+  "note": "",
+  "mp3quran": "https://server9.mp3quran.net/nabil/",
+  "quranicaudio": "nabil_rifa3i/"
+ },
+ {
+  "id": 37,
+  "name": "Ayman Sowaid",
+  "nameAr": "أيمن سويد",
+  "note": "",
+  "islamic": "ar.aymanswoaid"
+ },
+ {
+  "id": 38,
+  "name": "Idrees Abkr",
+  "nameAr": "إدريس أبكر",
+  "note": "",
+  "mp3quran": "https://server6.mp3quran.net/abkr/",
+  "quranicaudio": "idrees_abkar/"
+ },
+ {
+  "id": 39,
+  "name": "Khalifa Altunaiji",
+  "nameAr": "خليفة التنيجي",
+  "note": "",
+  "mp3quran": "https://server12.mp3quran.net/tnjy/",
+  "quranicaudio": "khalifah_taniji/"
+ },
+ {
+  "id": 40,
+  "name": "Mustafa Ismail",
+  "nameAr": "مصطفى إسماعيل",
+  "note": "",
+  "mp3quran": "https://server8.mp3quran.net/mustafa/",
+  "quranicaudio": "mostafa_ismaeel/"
+ }
+]
