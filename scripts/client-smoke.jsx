@@ -2,7 +2,7 @@
 import { JSDOM } from 'jsdom'
 
 const BASE = 'http://localhost:5173'
-const routes = ['/', '/quran', '/quran/1', '/azkar', '/duas', '/adhan', '/prayer', '/mosques', '/qibla', '/names', '/virtues', '/tasbih', '/game', '/studio', '/settings']
+const routes = ['/', '/quran', '/quran/1', '/azkar', '/duas', '/adhan', '/prayer', '/mosques', '/qibla', '/names', '/virtues', '/hadith', '/fatwa', '/tasbih', '/game', '/studio', '/settings']
 
 const errors = []
 const origError = console.error
@@ -107,7 +107,7 @@ async function main() {
         '/': 'أقسام التطبيق', '/quran': 'المصحف', '/quran/1': 'الفاتحة',
         '/azkar': 'الأذكار', '/duas': 'الأدعية', '/adhan': 'الأذانات',
         '/prayer': 'مواقيت', '/mosques': 'المساجد', '/qibla': 'القبلة',
-        '/names': 'أسماء الله', '/virtues': 'الفضائل', '/tasbih': 'السبحة',
+        '/names': 'أسماء الله', '/virtues': 'الفضائل', '/hadith': 'الحديث الصحيح', '/fatwa': 'الفتاوى', '/tasbih': 'السبحة',
         '/game': 'رحلة النور', '/studio': 'الاستديو', '/settings': 'الإعدادات',
       }[route]
       if (expect && !text.includes(expect)) {

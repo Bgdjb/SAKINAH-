@@ -6,22 +6,60 @@ const CAT_COLORS = ['', 'green', 'gold', 'blue']
 
 function Item({ item, color }) {
   const [count, setCount] = useState(0)
+  const [pop, setPop] = useState(false)
   const target = item.count || 1
   const done = count >= target
+
+  const tap = () => {
+    if (done) { setCount(0); setPop(false); return }
+    const next = count + 1
+    setCount(next)
+    setPop(false)
+    // retrigger the pop animation on every tap
+    requestAnimationFrame(() => requestAnimationFrame(() => setPop(true)))
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      try { navigator.vibrate(next >= target ? [30, 40, 30] : 15) } catch {}
+    }
+  }
+
+  const R = 33
+  const C = 2 * Math.PI * R
+  const progress = Math.min(count / target, 1)
+
   return (
     <div className={'card ' + (done ? 'card-green' : color === 'gold' ? 'card-gold' : '')} style={{ padding: '18px 20px' }}>
       <div className="quran-text" style={{ fontSize: 20, lineHeight: 2.3, textAlign: 'justify' }}>{item.text}</div>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
+      <div className="dz-wrap">
         <button
-          className={'btn ' + (done ? 'btn-green' : 'btn-gold')}
-          style={{ padding: '8px 18px', minWidth: 130, fontVariantNumeric: 'tabular-nums' }}
-          onClick={() => setCount((c) => (c >= target ? 0 : c + 1))}
+          className={'dz-ring' + (done ? ' done' : '') + (pop ? ' pop' : '')}
+          onClick={tap}
+          title={done ? 'اضغط للتصفير' : 'اضغط للعدّ'}
+          aria-label={`تكرار ${count} من ${target}`}
         >
-          {done ? '✓ تم' : `التكرار ${count} / ${target}`}
+          <svg viewBox="0 0 76 76">
+            <circle className="dz-bg" cx="38" cy="38" r={R} />
+            <circle
+              className="dz-fg"
+              cx="38" cy="38" r={R}
+              strokeDasharray={C}
+              strokeDashoffset={C * (1 - progress)}
+            />
+          </svg>
+          <span className="dz-label">
+            {done ? <b>✓</b> : <b>{count}</b>}
+            {done ? <span>تم!</span> : <span>من {target}</span>}
+          </span>
         </button>
-        {target > 1 && !done && (
-          <button className="btn btn-ghost" style={{ padding: '8px 10px' }} onClick={() => setCount(0)}>تصفير</button>
-        )}
+        <div className="dz-hint">
+          {done ? (
+            <><b>أتممت التكرار ✓</b><br />تقبل الله — اضغط الدائرة للبدء من جديد</>
+          ) : (
+            <>اضغط الدائرة <b>{target - count}</b> {target - count === 1 ? 'مرة' : 'مرات'} متبقية<br />التكرار المطلوب: <b>{target}</b></>
+          )}
+          {target > 1 && count > 0 && !done && (
+            <><br /><button className="dz-reset" onClick={() => setCount(0)}>تصفير</button></>
+          )}
+        </div>
       </div>
       {item.virtue && (
         <div style={{ marginTop: 10, fontSize: 13.5, color: 'var(--muted)', lineHeight: 2 }}>

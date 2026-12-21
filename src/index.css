@@ -556,3 +556,60 @@ select.input { cursor: pointer; }
 .table th { color: var(--gold); font-size: 12.5px; padding: 9px 8px; border-bottom: 1px solid var(--border-soft); text-align: center; }
 .table td { padding: 8px; text-align: center; border-bottom: 1px solid var(--border-soft); font-variant-numeric: tabular-nums; font-weight: 600; }
 .table tr:last-child td { border-bottom: none; }
+
+/* ===== الحديث الصحيح ===== */
+.hd-item { padding: 16px 18px; }
+.hd-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.hd-chapter { font-size: 13px; color: var(--muted); font-weight: 700; }
+.hd-no {
+  font-size: 12px; color: var(--gold); font-weight: 700;
+  background: rgba(216, 179, 91, 0.12); border: 1px solid var(--border);
+  padding: 2px 9px; border-radius: 999px;
+}
+.hd-copy { margin-inline-start: auto; padding: 4px 10px; font-size: 12.5px; }
+.hd-text { font-size: 18.5px; line-height: 2.3; text-align: justify; }
+.hd-chap {
+  display: flex; flex-direction: column; gap: 5px; align-items: flex-start;
+  text-align: start; cursor: pointer; padding: 14px 16px; transition: 0.15s;
+}
+.hd-chap:hover { border-color: var(--gold); transform: translateY(-1px); }
+.hd-chap b { font-size: 15px; }
+.hd-chap span { font-size: 12.5px; color: var(--muted); }
+
+/* ===== عدّاد الأذكار الدائري ===== */
+.dz-wrap { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.dz-ring {
+  position: relative; width: 76px; height: 76px; border-radius: 50%;
+  cursor: pointer; border: 0; background: none; padding: 0; flex: none;
+  transition: transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.dz-ring:active { transform: scale(0.92); }
+.dz-ring svg { width: 76px; height: 76px; transform: rotate(-90deg); }
+.dz-ring .dz-bg { fill: none; stroke: var(--surface-3); stroke-width: 7; }
+.dz-ring .dz-fg {
+  fill: none; stroke: var(--gold); stroke-width: 7; stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s;
+}
+.dz-ring.done .dz-fg { stroke: var(--green); }
+.dz-label {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0;
+  font-family: var(--font-ui); color: var(--text); pointer-events: none;
+}
+.dz-label b { font-size: 19px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.dz-label span { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+.dz-ring.done .dz-label b { color: var(--green-2); font-size: 24px; }
+@keyframes dzPop { 0% { transform: scale(1); } 45% { transform: scale(1.14); } 100% { transform: scale(1); } }
+.dz-ring.pop { animation: dzPop 0.3s ease; }
+.dz-hint { font-size: 13.5px; color: var(--muted); line-height: 1.9; }
+.dz-hint b { color: var(--gold); font-size: 15px; }
+.dz-reset {
+  border: 1px solid var(--border-soft); background: none; color: var(--muted);
+  border-radius: 999px; padding: 5px 13px; font-size: 12.5px; cursor: pointer;
+  font-family: var(--font-ui); transition: 0.15s;
+}
+.dz-reset:hover { border-color: var(--gold); color: var(--gold); }
+@media (max-width: 520px) {
+  .dz-ring, .dz-ring svg { width: 66px; height: 66px; }
+}
