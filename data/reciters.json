@@ -41,7 +41,8 @@
   "nameAr": "محمد صديق المنشاوي",
   "note": "مرتل",
   "mp3quran": "https://server10.mp3quran.net/minsh/",
-  "quranicaudio": "muhammad_siddeeq_al-minshaawee/"
+  "quranicaudio": "muhammad_siddeeq_al-minshaawee/",
+  "islamic": "ar.minshawi"
  },
  {
   "id": 6,
@@ -121,7 +122,8 @@
   "nameAr": "سعد الغامدي",
   "note": "",
   "mp3quran": "https://server7.mp3quran.net/s_gmd/",
-  "quranicaudio": "sa3d_al-ghaamidi/complete/"
+  "quranicaudio": "sa3d_al-ghaamidi/complete/",
+  "islamic": "ar.saadaltamimi"
  },
  {
   "id": 15,
@@ -243,7 +245,8 @@
   "nameAr": "ياسر الدوسري",
   "note": "",
   "mp3quran": "https://server11.mp3quran.net/yasser/",
-  "quranicaudio": "yasser_ad-dussary/"
+  "quranicaudio": "yasser_ad-dussary/",
+  "islamic": "ar.yasseraddussary"
  },
  {
   "id": 30,
