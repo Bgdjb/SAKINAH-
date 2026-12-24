@@ -266,5 +266,118 @@
   "fallback": "makkah-fajr.mp3",
   "note": "أذان فجر شهير من الحرم المكي (١٣٩٧هـ)",
   "famous": false
+ },
+ {
+  "id": "makkah-mala-hq",
+  "title": "أذان الحرم المكي — الشيخ علي ملا (HQ)",
+  "muezzin": "الشيخ علي بن أحمد ملا — مُؤذن الحرم المكي",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-mala-hq.mp3",
+  "famous": false,
+  "note": "جودة أصلية عالية"
+ },
+ {
+  "id": "makkah-mala-1",
+  "title": "أذان الحرم المكي (١) — الشيخ علي ملا",
+  "muezzin": "الشيخ علي بن أحمد ملا",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-mala-1.mp3",
+  "famous": false
+ },
+ {
+  "id": "makkah-mala-2",
+  "title": "أذان الحرم المكي (٢) — الشيخ علي ملا",
+  "muezzin": "الشيخ علي بن أحمد ملا",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-mala-2.mp3",
+  "famous": false
+ },
+ {
+  "id": "makkah-bukhrare",
+  "title": "أذان الحرم المكي — الشيخ عاصم بخراري",
+  "muezzin": "الشيخ عاصم بخراري",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-bukhrare.mp3",
+  "famous": false
+ },
+ {
+  "id": "makkah-fedah",
+  "title": "أذان الحرم المكي — الشيخ نايف فداح",
+  "muezzin": "الشيخ نايف فداح",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-fedah.mp3",
+  "famous": false
+ },
+ {
+  "id": "makkah-hadrawe",
+  "title": "أذان الحرم المكي — الشيخ فاروق حضراوي",
+  "muezzin": "الشيخ فاروق عبدالرحمن حضراوي",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-hadrawe.mp3",
+  "famous": false
+ },
+ {
+  "id": "makkah-saad",
+  "title": "أذان الحرم المكي — الشيخ محمد رمضان سعد",
+  "muezzin": "الشيخ محمد رمضان سعد",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-saad.mp3",
+  "famous": false
+ },
+ {
+  "id": "rajehe",
+  "title": "أذان مسجد الراجحي",
+  "muezzin": "من مُؤذني مسجد الراجحي",
+  "place": "الرياض — السعودية",
+  "file": "rajehe.mp3",
+  "famous": false
+ },
+ {
+  "id": "mobdi",
+  "title": "أذان الشيخ عبد المنعم عبد المبدي",
+  "muezzin": "الشيخ عبد المنعم عبد المبدي",
+  "place": "القاهرة — مصر",
+  "file": "mobdi.mp3",
+  "famous": false
+ },
+ {
+  "id": "adham-sharqawe",
+  "title": "أذان الشيخ أدهم الشرقاوي",
+  "muezzin": "الشيخ أدهم الشرقاوي",
+  "place": "القاهرة — مصر",
+  "file": "adham-sharqawe.mp3",
+  "famous": false
+ },
+ {
+  "id": "murtada",
+  "title": "أذان الشيخ أحمد علي مرتضى",
+  "muezzin": "الشيخ أحمد علي مرتضى",
+  "place": "القاهرة — مصر",
+  "file": "murtada.mp3",
+  "famous": false
+ },
+ {
+  "id": "maldives",
+  "title": "أذان جزر المالديف",
+  "muezzin": "من مُؤذني المالديف",
+  "place": "جزر المالديف",
+  "file": "maldives.mp3",
+  "famous": false
+ },
+ {
+  "id": "dahbe",
+  "title": "أذان الشيخ عبدالله الذهبي",
+  "muezzin": "الشيخ عبدالله الذهبي",
+  "place": "القاهرة — مصر",
+  "file": "dahbe.mp3",
+  "famous": false
+ },
+ {
+  "id": "riyadh",
+  "title": "أذان الرياض",
+  "muezzin": "من مُؤذني الرياض",
+  "place": "الرياض — السعودية",
+  "file": "riyadh.mp3",
+  "famous": false
  }
 ]
