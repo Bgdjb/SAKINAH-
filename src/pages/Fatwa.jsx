@@ -51,7 +51,7 @@ export default function Fatwa() {
           const on = topic === t
           return (
             <button key={t} className="tile tile-anim" style={{ animationDelay: `${i * 0.05}s`, cursor: 'pointer',
-              borderColor: on ? 'var(--gold)' : undefined, background: on ? 'linear-gradient(135deg, rgba(216,179,91,.18), rgba(53,185,127,.12))' : undefined }}
+              borderColor: on ? 'var(--gold)' : undefined, background: on ? 'linear-gradient(135deg, color-mix(in srgb, var(--gold) 18%, transparent), color-mix(in srgb, var(--green) 12%, transparent))' : undefined }}
               onClick={() => setTopic(t)}>
               <div className={'tile-ico ' + (on ? 'gold' : '')}><Icon name={ic} /></div>
               <b style={{ fontSize: 14 }}>{t}</b>

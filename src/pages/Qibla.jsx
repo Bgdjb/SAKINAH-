@@ -146,7 +146,7 @@ export default function Qibla() {
               <div style={{
                 position: 'absolute', left: '50%', top: 16, transform: 'translateX(-50%)',
                 color: 'var(--green)', fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap',
-                background: 'rgba(76,175,143,.14)', padding: '3px 10px', borderRadius: 20,
+                background: 'color-mix(in srgb, var(--green) 14%, transparent)', padding: '3px 10px', borderRadius: 20,
               }}>🕋 القبلة</div>
               <div style={{
                 position: 'absolute', left: '50%', top: 48, bottom: '50%', width: 3,

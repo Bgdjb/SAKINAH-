@@ -286,6 +286,34 @@ function Shell() {
   const [more, setMore] = useState(false)
   useEffect(() => { setMore(false); window.scrollTo(0, 0) }, [loc.pathname])
 
+  // ألوان مخصصة بالكامل (RGB) — تُطبَّق على كل التطبيق فورًا
+  useEffect(() => {
+    const root = document.documentElement
+    const shade = (hex, t) => {
+      try {
+        const n = parseInt(hex.slice(1), 16)
+        let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
+        if (t > 0) { r = Math.round(r * (1 - t)); g = Math.round(g * (1 - t)); b = Math.round(b * (1 - t)) }
+        else { const k = -t; r = Math.round(r + (255 - r) * k); g = Math.round(g + (255 - g) * k); b = Math.round(b + (255 - b) * k) }
+        return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)
+      } catch { return null }
+    }
+    if (settings.accentCustom && /^#[0-9a-fA-F]{6}$/.test(settings.accentCustom)) {
+      root.style.setProperty('--green', settings.accentCustom)
+      const d = shade(settings.accentCustom, 0.18)
+      if (d) root.style.setProperty('--green-2', d)
+    } else {
+      root.style.removeProperty('--green'); root.style.removeProperty('--green-2')
+    }
+    if (settings.goldCustom && /^#[0-9a-fA-F]{6}$/.test(settings.goldCustom)) {
+      root.style.setProperty('--gold', settings.goldCustom)
+      const l = shade(settings.goldCustom, -0.32)
+      if (l) root.style.setProperty('--gold-2', l)
+    } else {
+      root.style.removeProperty('--gold'); root.style.removeProperty('--gold-2')
+    }
+  }, [settings.accentCustom, settings.goldCustom])
+
   if (!settings.onboarded) {
     return <Welcome />
   }

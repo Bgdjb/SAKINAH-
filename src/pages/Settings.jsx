@@ -162,11 +162,48 @@ export default function Settings() {
               ].map(([id, label, color]) => (
                 <button key={id} className={'btn ' + (settings.accent === id ? 'btn-gold' : '')}
                   style={{ padding: '9px 15px', display: 'flex', gap: 8, alignItems: 'center' }}
-                  onClick={() => set({ accent: id })}>
-                  <span style={{ width: 16, height: 16, borderRadius: '50%', background: color, border: '2px solid rgba(255,255,255,.5)', display: 'inline-block' }} />
+                  onClick={() => set({ accent: id, accentCustom: '' })}>
+                  <span style={{ width: 16, height: 16, borderRadius: '50%', background: color, border: '2px solid color-mix(in srgb, var(--green) 50%, transparent)', display: 'inline-block' }} />
                   {label}
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* ألوان مخصصة كاملة (RGB) */}
+          <div style={{ marginTop: 14 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 800, marginBottom: 9 }}>🎨 ألوانك الخاصة — اختر أي لون تريده (RGB)</div>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+              <label style={{ display: 'grid', gap: 6 }}>
+                <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--muted)' }}>اللون الأساسي (الأزرار والخلفيات الملوّنة)</span>
+                <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <input type="color" value={settings.accentCustom || '#35b97f'}
+                    onChange={(e) => set({ accentCustom: e.target.value })}
+                    style={{ width: 66, height: 44, padding: 0, border: '1.5px solid var(--border)', borderRadius: 12, background: 'var(--surface-2)', cursor: 'pointer' }} />
+                  <span style={{ fontSize: 13, fontWeight: 800, color: settings.accentCustom || 'var(--muted)' }}>
+                    {settings.accentCustom ? settings.accentCustom.toUpperCase() : 'الأخضر الأصلي'}
+                  </span>
+                </span>
+              </label>
+              <label style={{ display: 'grid', gap: 6 }}>
+                <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--muted)' }}>لون التذهيب (الذهبي)</span>
+                <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <input type="color" value={settings.goldCustom || '#d8b35b'}
+                    onChange={(e) => set({ goldCustom: e.target.value })}
+                    style={{ width: 66, height: 44, padding: 0, border: '1.5px solid var(--border)', borderRadius: 12, background: 'var(--surface-2)', cursor: 'pointer' }} />
+                  <span style={{ fontSize: 13, fontWeight: 800, color: settings.goldCustom || 'var(--muted)' }}>
+                    {settings.goldCustom ? settings.goldCustom.toUpperCase() : 'الذهبي الأصلي'}
+                  </span>
+                </span>
+              </label>
+              {(settings.accentCustom || settings.goldCustom) && (
+                <button className="btn" style={{ padding: '11px 18px' }} onClick={() => set({ accentCustom: '', goldCustom: '' })}>
+                  ↺ استعادة الألوان الأصلية
+                </button>
+              )}
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8, lineHeight: 1.8 }}>
+              يُطبَّق اللون على كامل التطبيق فورًا: الأزرار والخلفيات والتذهيب والأيقونات والتنقل — أي لون من الألوان الـ16 مليون.
             </div>
           </div>
 
@@ -204,7 +241,7 @@ export default function Settings() {
           </b>
           <div style={{ fontSize: 13.5, color: 'var(--muted)', lineHeight: 2.1 }}>
             <b style={{ color: 'var(--text)' }}>سكينة — Sakinah</b> — تطبيق إسلامي شامل: المصحف بتشريكه الكامل،
-            التفسير الميسر (مجمع الملك فهد)، ٤٠ قارئًا، الأذكار والأدعية بأسانيدها، ٢٩ أذانًا بصوت أشهر المؤذنين،96 فتوى من إسلام ويب وإسلام سؤال وجواب،
+            التفسير الميسر (مجمع الملك فهد)، ٤٠ قارئًا، الأذكار والأدعية بأسانيدها، ٤٣ أذانًا بصوت أشهر المؤذنين،96 فتوى من إسلام ويب وإسلام سؤال وجواب،
             مواقيت الصلاة مع العدّاد التلقائي، أقرب المساجد، اتجاه القبلة، أسماء الله الحسنى، والفضائل — كل نص
             ديني مرفق بمصدره.
             <br />المواقيت: Aladhan API · المساجد: OpenStreetMap · المصحف والتفسير: مصادر موثوقة مفتوحة.

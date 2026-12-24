@@ -47,7 +47,7 @@ export default function Welcome() {
             width: 84, height: 84, margin: '0 auto 16px', borderRadius: 26,
             background: 'linear-gradient(140deg, var(--gold-2), var(--gold) 45%, var(--green-2))',
             display: 'grid', placeItems: 'center', fontSize: 40, fontWeight: 800, color: '#1a1305',
-            boxShadow: '0 12px 34px rgba(216,179,91,.4)',
+            boxShadow: '0 12px 34px color-mix(in srgb, var(--gold) 40%, transparent)',
           }}>س</div>
           <h1 className="h-ornate" style={{ fontSize: 38, fontWeight: 800, margin: '0 0 4px' }}>سَكِينَة</h1>
           <div style={{ letterSpacing: 8, color: 'var(--muted)', fontSize: 13, fontWeight: 700, marginBottom: 14 }}>S A K I N A H</div>

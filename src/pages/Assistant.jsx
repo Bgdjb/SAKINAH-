@@ -56,7 +56,7 @@ export default function Assistant() {
     <div style={{ maxWidth: 760, margin: '0 auto', paddingBottom: 120 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 6 }}>
         <img src={`${BASE_URL}img/ask-avatar.png`} alt="" width={44} height={44}
-          style={{ borderRadius: 13, boxShadow: '0 4px 14px rgba(0,0,0,.25)' }} />
+          style={{ borderRadius: 13, boxShadow: '0 4px 14px color-mix(in srgb, var(--green) 25%, transparent)' }} />
         <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0, display: 'flex', gap: 9, alignItems: 'center' }}>
           اسأل سكينة
         </h2>
@@ -88,7 +88,7 @@ export default function Assistant() {
           </div>
         )}
         {msgs.map((m, i) => m.who === 'u' ? (
-          <div key={i} style={{ alignSelf: 'flex-end', maxWidth: '85%', background: 'linear-gradient(135deg, rgba(216,179,91,.2), rgba(53,185,127,.16))', border: '1px solid var(--border)', padding: '10px 16px', borderRadius: '16px 16px 4px 16px', fontSize: 15.5, lineHeight: 1.9 }}>
+          <div key={i} style={{ alignSelf: 'flex-end', maxWidth: '85%', background: 'linear-gradient(135deg, color-mix(in srgb, var(--gold) 20%, transparent), color-mix(in srgb, var(--green) 16%, transparent))', border: '1px solid var(--border)', padding: '10px 16px', borderRadius: '16px 16px 4px 16px', fontSize: 15.5, lineHeight: 1.9 }}>
             {m.text}
           </div>
         ) : (

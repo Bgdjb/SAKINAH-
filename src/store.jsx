@@ -16,7 +16,9 @@ const defaults = {
   autoAdhan: true,
   adhanAtPrayer: true,
   theme: 'dark',
-  accent: 'green',       // لون التطبيق: green | maroon | blue | purple | teal
+  accent: 'green',
+  accentCustom: '',   // لون مخصص كامل RGB (فارغ = الألوان الأصلية)
+  goldCustom: '',       // لون التطبيق: green | maroon | blue | purple | teal
   mushafStyle: 'madani', // شكل المصحف: madani | makki | uthmani | kufi | naskh | ruqaa
   bookmarks: [],      // [{s, a}]
   favorites: [],      // سور مختارة في فهرس القرآن [surahId]

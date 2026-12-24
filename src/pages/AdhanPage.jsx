@@ -140,7 +140,7 @@ export default function AdhanPage() {
     <div>
       <PageHead
         title="الأذانات"
-        desc="٢٩ أذانًا بأصوات أشهر المؤذنين: المسجد النبوي والحرم المكي والمآذن الشهيرة — الأشهر أولًا. اختر الأذان الذي ينادى به عند كل صلاة."
+        desc={`${list.length.toLocaleString('ar-EG')} أذانًا بأصوات أشهر المؤذنين — الأشهر أولًا، وأغلبها محفوظ داخل التطبيق للعمل بدون إنترنت. اختر الأذان الذي ينادى به عند كل صلاة.`}
         extra={
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn" onClick={previewPrayer} disabled={!list.length}>

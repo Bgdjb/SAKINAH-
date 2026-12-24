@@ -88,7 +88,7 @@ export default function Tasbih() {
       <div className="tasbih-big" onClick={tap} role="button" tabIndex={0}
         onKeyDown={(e) => { if (e.key === ' ') { e.preventDefault(); tap() } }}>
         <svg viewBox="0 0 200 200" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-          <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="10" />
+          <circle cx="100" cy="100" r="88" fill="none" stroke="color-mix(in srgb, var(--green) 12%, transparent)" strokeWidth="10" />
           <circle cx="100" cy="100" r="88" fill="none" stroke="var(--gold)" strokeWidth="10" strokeLinecap="round"
             strokeDasharray={`${(pct / 100) * 553} 553`} style={{ transition: 'stroke-dasharray .2s' }} />
         </svg>

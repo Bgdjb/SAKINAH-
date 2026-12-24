@@ -9,7 +9,7 @@ const SECTIONS = [
   {
     title: 'العبادات', tiles: [
       { to: '/prayer', icon: 'clock', label: 'مواقيت الصلاة', desc: 'مع العدّاد التنازلي', cls: '' },
-      { to: '/adhan', icon: 'adhan', label: 'الأذانات', desc: '٢٩ أذانًا بصوت شيوخ', cls: 'green' },
+      { to: '/adhan', icon: 'adhan', label: 'الأذانات', desc: '٤٣ أذانًا — أغلبها بدون إنترنت', cls: 'green' },
       { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة', desc: 'بوصلة دقيقة', cls: '' },
       { to: '/mosques', icon: 'mosque', label: 'أقرب المساجد', desc: 'خريطة ومسافة حولك', cls: 'green' },
       { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: '' },

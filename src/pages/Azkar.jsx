@@ -10,12 +10,12 @@ export function Banner({ img, title, sub }) {
   return (
     <div style={{ height: 130, borderRadius: 16, overflow: 'hidden', marginBottom: 16, position: 'relative',
       backgroundImage: `url(${BASE_URL}img/${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to left, rgba(6,14,10,.15), rgba(6,14,10,.72))' }} />
-      <b style={{ position: 'absolute', insetInlineStart: 18, bottom: 14, color: '#fff', fontSize: 18, textShadow: '0 2px 8px rgba(0,0,0,.5)' }}>
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to left, color-mix(in srgb, var(--green) 15%, transparent), color-mix(in srgb, var(--green) 72%, transparent))' }} />
+      <b style={{ position: 'absolute', insetInlineStart: 18, bottom: 14, color: '#fff', fontSize: 18, textShadow: '0 2px 8px color-mix(in srgb, var(--green) 50%, transparent)' }}>
         {title}
       </b>
       {sub && (
-        <span style={{ position: 'absolute', insetInlineStart: 18, top: 12, color: 'rgba(255,255,255,.85)', fontSize: 12.5, fontWeight: 700 }}>
+        <span style={{ position: 'absolute', insetInlineStart: 18, top: 12, color: 'color-mix(in srgb, var(--green) 85%, transparent)', fontSize: 12.5, fontWeight: 700 }}>
           {sub}
         </span>
       )}

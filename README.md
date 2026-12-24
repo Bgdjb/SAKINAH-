@@ -2,7 +2,7 @@
 
 تطبيق إسلامي عربي شامل (RTL) لجمع المتفرّق من المحتوى الديني في مكان واحد، بواجهة جميلة وسلسة وكل نص موثّق بالدليل.
 
-> **Sakinah** — a complete, polished Arabic (RTL) Islamic web app: full Mushaf with tashkeel, 40 reciters, tafsir, azkar & duas with evidence, 29 famous adhans with auto-play at prayer time, prayer times with live countdown, nearest-mosques finder, qibla compass, Allah's 99 names, and virtue/hadith cards — every religious text cited with its source.
+> **Sakinah** — a complete, polished Arabic (RTL) Islamic web app: full Mushaf with tashkeel, 40 reciters, tafsir, azkar & duas with evidence, 43 adhans (39 bundled offline) with auto-play at prayer time, prayer times with live countdown, nearest-mosques finder, qibla compass, Allah's 99 names, and virtue/hadith cards — every religious text cited with its source.
 
 ## المزايا — Features
 
@@ -11,7 +11,7 @@
 | 📖 **المصحف الشريف** | ٦٢٣٦ آية بالرسم العثماني وتشكيله الكامل، مع **٤٠ قارئًا** مشهورًا (١٥ منهم تشغيل آية آية مع تحديد الآية المسموعة ★)، و**التفسير الميسر** (مجمع الملك فهد) لكل آية، وبحث في القرآن، وعلامات مرجعية |
 | 🕌 **الأذكار** | ٢٢ تصنيفًا و١١٤ ذكرًا مع عدّاد تكرار، وكل ذكر بمصدره (صحيح/حسن) وفضله — مع **استماع** (الآيات بصوت مشاهير القراء، وبقية الأذكار بقراءة آلية) وزر **خلاصة/نص كامل** |
 | 🤲 **الأدعية** | ٣٩ دعاءً (٢٠ قرآنيًا نصها مطابق للمصحف + ١٩ نبويًا بتخريجها) — مع المصدر والدرجة وزر استماع |
-| 📢 **الأذانات** | ٢٩ أذانًا في قسم **«الأشهر —10 مختارات»** وبقية الأذانات — الافتراضي **أذان المسجد النبوي للمؤذن محمد بن مروان قصاص (المغرب)** مع رجوع للأذان المحلي عند تعذّر البث، وبث مباشر عالي الجودة (القطامي، رفعت، عبد الحفيظ خوج)، وتشغيل تلقائي عند دخول الوقت + إشعار |
+| 📢 **الأذانات** | ٤٣ أذانًا (٣٩ ملفًا محفوظًا داخل التطبيق للعمل بدون إنترنت) في قسم **«الأشهر —10 مختارات»** وبقية الأذانات — الافتراضي **أذان المسجد النبوي للمؤذن محمد بن مروان قصاص (المغرب)** مع رجوع للأذان المحلي عند تعذّر البث، وبث مباشر عالي الجودة (القطامي، رفعت، عبد الحفيظ خوج)، وتشغيل تلقائي عند دخول الوقت + إشعار |
 | ⏰ **مواقيت الصلاة** | عدّاد تنازلي حي للصلاة القادمة، مواقيت اليوم، تقويم شهري، واختيار **طريقة الحساب** (الهيئة المصرية افتراضيًا لمصر) ومذهب العصر (شافعي/حنفي) |
 | 🕌 **أقرب المساجد** | خريطة OpenStreetMap مباشرة حول موقعك + قائمة بالمسافة وزر الاتجاهات وفتح الخريطة الكاملة |
 | 🕋 **جولات٣٦٠** | تصفّح مصوّر للحرم المكي والحرم المدني بالسحب والتكبير، مع حقائقهما بالآيات والأحاديث ومصادرها |
@@ -48,7 +48,7 @@ public/
     tafsir.json    # التفسير الميسر لكل آية
     reciters.json  # ٤٠ قارئًا
     azkar.json duas.json asma.json adhans.json virtues.json
-  audio/adhan/     # ٢٥ ملف أذان MP3 (+4 أذانات بث مباشر في adhans.json)
+  audio/adhan/     # ٣٩ ملف أذان MP3 بجودات أصلية (+4 بث مباشر في adhans.json)
   icon.png         # أيقونة التطبيق (٥١٢×٥١٢)
 src/
   lib/             # data (تحميل + بحث), prayer (Aladhan + عدّاد), audio (روابط), geo (قبلة/مساجد)

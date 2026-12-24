@@ -497,7 +497,7 @@ select.input { cursor: pointer; }
   border: 2px solid var(--border);
   background: radial-gradient(circle, var(--surface-2), var(--surface));
   position: relative; margin: 0 auto;
-  box-shadow: var(--shadow), inset 0 0 50px rgba(0,0,0,0.25);
+  box-shadow: var(--shadow), inset 0 0 50px color-mix(in srgb, var(--green) 25%, transparent);
 }
 .compass .needle {
   position: absolute; inset: 12%;
@@ -548,11 +548,11 @@ select.input { cursor: pointer; }
 .stat-line b { color: var(--gold); font-variant-numeric: tabular-nums; }
 
 /* --- additions --- */
-.card-green { border-color: rgba(76,175,143,.55); box-shadow: 0 8px 26px rgba(76,175,143,.10); }
+.card-green { border-color: color-mix(in srgb, var(--green) 55%, transparent); box-shadow: 0 8px 26px color-mix(in srgb, var(--green) 10%, transparent); }
 .chip-green { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
-  background: rgba(76,175,143,.13); color: var(--green); border: 1px solid rgba(76,175,143,.3);
+  background: color-mix(in srgb, var(--green) 13%, transparent); color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 30%, transparent);
   font-size: 12.5px; font-weight: 700; }
-.player-progress { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.08); }
+.player-progress { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: color-mix(in srgb, var(--green) 8%, transparent); }
 .player-progress > div { height: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .3s linear; }
 .table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
 .table th { color: var(--gold); font-size: 12.5px; padding: 9px 8px; border-bottom: 1px solid var(--border-soft); text-align: center; }
@@ -623,7 +623,7 @@ select.input { cursor: pointer; }
   font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; white-space: nowrap;
 }
 .st-chip:hover { border-color: var(--border); background: var(--surface-3); }
-.st-chip.on, .st-chip:disabled { background: linear-gradient(135deg, rgba(216,179,91,.22), rgba(53,185,127,.16)); border-color: var(--gold); color: var(--gold-2); }
+.st-chip.on, .st-chip:disabled { background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 22%, transparent), color-mix(in srgb, var(--green) 16%, transparent)); border-color: var(--gold); color: var(--gold-2); }
 .st-chip:disabled { opacity: .55; cursor: default; }
 
 /* ===== تنظيم القوائم (مجموعات جانبية + شاشة المزيد) ===== */
@@ -674,13 +674,13 @@ select.input { cursor: pointer; }
 .arch-strip {
   height: 46px; margin: -2px 0 14px; border-radius: 14px; overflow: hidden; position: relative;
   background:
-    radial-gradient(14px 16px at 18px 46px, transparent 12px, var(--gold-soft, rgba(216,179,91,.25)) 13px, transparent 15px) 0 0 / 48px 46px repeat-x,
+    radial-gradient(14px 16px at 18px 46px, transparent 12px, var(--gold-soft, color-mix(in srgb, var(--gold) 25%, transparent)) 13px, transparent 15px) 0 0 / 48px 46px repeat-x,
     linear-gradient(180deg, rgba(216, 179, 91, .16), rgba(53, 185, 127, .08));
   border: 1px solid var(--border-soft);
 }
 .arch-strip::after {
   content: '۞'; position: absolute; inset: 0; display: grid; place-items: center;
-  color: var(--gold); font-size: 18px; opacity: .8; text-shadow: 0 1px 6px rgba(0,0,0,.3);
+  color: var(--gold); font-size: 18px; opacity: .8; text-shadow: 0 1px 6px color-mix(in srgb, var(--green) 30%, transparent);
 }
 
 /* ===== بحث مشترك ===== */

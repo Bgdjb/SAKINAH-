@@ -31,7 +31,7 @@ const GROUPS = [
       { id: 'fatwas', name: 'الفتاوى الموثقة', desc: '96 فتوى بأرقامها ومراجعها', file: 'fatwas.json' },
       { id: 'asma', name: 'أسماء الله الحسنى', desc: '99 اسمًا مع معانيها', file: 'asma.json' },
       { id: 'virtues', name: 'الفضائل والأحاديث', desc: 'مختارات موثقة بمصادرها', file: 'virtues.json' },
-      { id: 'adhans', name: 'فهرس الأذانات', desc: '29 أذانًا مع روابطها', file: 'adhans.json' },
+      { id: 'adhans', name: 'فهرس الأذانات', desc: '43 أذانًا —39 ملفًا داخل التطبيق', file: 'adhans.json' },
     ],
   },
 ]
@@ -129,10 +129,6 @@ export default function DownloadPage() {
         </section>
       ))}
 
-      <div className="card" style={{ padding: 15, fontSize: 13, color: 'var(--muted)', lineHeight: 2 }}>
-        <b style={{ color: 'var(--text)' }}>لماذا هذا مهم؟</b> — ملفات JSON هي مصدر محتوى التطبيق كله (المصحف والأذكار
-        والأدعية والحديث والفتاوى). حفظها على جهازك يتيح لك الرجوع إليها حتى بدون إنترنت، وقراءتها بأي تطبيق يدعم النصوص.
-      </div>
     </div>
   )
 }
