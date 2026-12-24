@@ -6,6 +6,7 @@ import { usePrayer } from '../prayer-context.jsx'
 import { usePlayer } from '../player.jsx'
 import Icon from '../components/Icon.jsx'
 import { PageHead } from './Azkar.jsx'
+import SupportCard from '../components/SupportCard.jsx'
 
 export default function Settings() {
   const { settings, set } = useStore()
@@ -233,6 +234,9 @@ export default function Settings() {
             </div>
           </div>
         </div>
+
+        {/* دعم واستمرار */}
+        <SupportCard />
 
         {/* danger / info */}
         <div className="card" style={{ padding: '18px 22px' }}>

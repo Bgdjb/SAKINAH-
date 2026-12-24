@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import Icon from '../components/Icon.jsx'
-import { PageHead } from './Azkar.jsx'
+import { PageHead, Banner } from './Azkar.jsx'
 
 /* حاسبة الزكاة — زكاة المال (2.5%) وزكاة الفطر.
    المصدر: النصاب85 غرامًا من الذهب أو595 غرامًا من الفضة، وحولان الحول، وزكاة المال2.5% —
@@ -52,6 +52,7 @@ export default function Zakat() {
 
   return (
     <div>
+      <Banner img="zakat-banner.jpg" title="﴿ خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ وَتُزَكِّيهِمْ بِهَا ﴾" sub="مال وفطر — بالنصاب والمصدر" />
       <PageHead
         title="حاسبة الزكاة"
         desc="زكاة المال (٢.٥٪) بحساب النصاب من الذهب أو الفضة، وزكاة الفطر لكل فرد — مع ذكر الحكم ومصدره."

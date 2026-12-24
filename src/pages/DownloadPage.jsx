@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { BASE_URL } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
+import AdSlot from '../components/AdSlot.jsx'
 
 /* مركز التحميل — حفظ محتوى سكينة الموثّق على الجهاز لقراءته بدون إنترنت. */
 
 const DATA_FILES = [
   'quran.json', 'chapters.json', 'parts.json', 'tafsir.json', 'reciters.json',
-  'adhans.json', 'azkar.json', 'duas.json', 'tasbih.json', 'fatwas.json',
+  'adhans.json', 'azkar.json', 'duas.json', 'tasbih.json', 'sunnah.json', 'fatwas.json',
   'asma.json', 'virtues.json',
   'hadith-bukhari.json', 'hadith-muslim.json', 'hadith-nawawi40.json',
   'hadith-qudsi40.json', 'hadith-riyad.json', 'hadith-shamail.json',
@@ -40,6 +41,7 @@ const GROUPS = [
     items: [
       { id: 'azkar', name: 'الأذكار الكاملة', desc: '121 ذكرًا للصباح والمساء والأدعية — مع المصادر', file: 'azkar.json' },
       { id: 'duas', name: 'الأدعية المختارة', desc: '48 دعاءً قرآنيًا ونبوية بمصادرها', file: 'duas.json' },
+      { id: 'sunnah', name: 'السنن النبوية', desc: '28 سنن مأثورة بمصادرها', file: 'sunnah.json' },
       { id: 'tasbih', name: 'بيانات التسبيح', desc: 'الذكر المأثور وحكمه', file: 'tasbih.json' },
     ],
   },
@@ -230,6 +232,7 @@ export default function DownloadPage() {
         </section>
       ))}
 
+      <AdSlot />
     </div>
   )
 }

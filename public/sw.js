@@ -6,7 +6,7 @@
 const VERSION = 'sakinah-offline-v1'
 const DATA = [
   'quran.json', 'chapters.json', 'parts.json', 'tafsir.json', 'reciters.json',
-  'adhans.json', 'azkar.json', 'duas.json', 'tasbih.json', 'fatwas.json',
+  'adhans.json', 'azkar.json', 'duas.json', 'tasbih.json', 'sunnah.json', 'fatwas.json',
   'asma.json', 'virtues.json',
   'hadith-bukhari.json', 'hadith-muslim.json', 'hadith-nawawi40.json',
   'hadith-qudsi40.json', 'hadith-riyad.json', 'hadith-shamail.json',

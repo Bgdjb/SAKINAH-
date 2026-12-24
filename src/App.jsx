@@ -22,6 +22,7 @@ import Tasbih from './pages/Tasbih.jsx'
 import Settings from './pages/Settings.jsx'
 import NoorJourney from './game/NoorJourney.jsx'
 import Hadith from './pages/Hadith.jsx'
+import Sunnah from './pages/Sunnah.jsx'
 import Fatwa from './pages/Fatwa.jsx'
 import Guide from './pages/Guide.jsx'
 import Assistant from './pages/Assistant.jsx'
@@ -41,6 +42,7 @@ const NAV_GROUPS = [
       { to: '/tasbih', icon: 'beads', label: 'السبحة الإلكترونية' },
       { to: '/zakat', icon: 'zakat', label: 'حاسبة الزكاة' },
       { to: '/guide', icon: 'guide', label: 'دليل العبادة' },
+      { to: '/sunnah', icon: 'pray', label: 'السنن النبوية' },
     ],
   },
   {
@@ -283,6 +285,22 @@ function MoreSheet({ open, onClose }) {
 function Shell() {
   const { settings } = useStore()
   const loc = useLocation()
+
+  /* تدفئة مسبق: نحمّل الملفات الصغيرة في الخلفية بعد الجاهزية حتى
+     تفتح الصفحات فورًا بدون شاشة تحميل (وبعد أول زيارة تأتي من الكاش). */
+  useEffect(() => {
+    const warm = () => {
+      ['chapters', 'parts', 'reciters', 'adhans', 'azkar', 'duas', 'tasbih',
+        'sunnah', 'virtues', 'asma', 'fatwas', 'quran'].forEach((f) => loadJSON(f).catch(() => {}))
+    }
+    const id = 'requestIdleCallback' in window
+      ? requestIdleCallback(warm, { timeout: 4000 })
+      : setTimeout(warm, 2500)
+    return () => {
+      if (typeof id === 'number' && 'cancelIdleCallback' in window) cancelIdleCallback(id)
+      else clearTimeout(id)
+    }
+  }, [])
   const [more, setMore] = useState(false)
   useEffect(() => { setMore(false); window.scrollTo(0, 0) }, [loc.pathname])
 
@@ -359,6 +377,7 @@ function Shell() {
           <Route path="/names" element={<Names />} />
           <Route path="/virtues" element={<Virtues />} />
           <Route path="/hadith" element={<Hadith />} />
+          <Route path="/sunnah" element={<Sunnah />} />
           <Route path="/fatwa" element={<Fatwa />} />
           <Route path="/guide" element={<Guide />} />
           <Route path="/assistant" element={<Assistant />} />

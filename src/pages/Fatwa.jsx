@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { loadJSON } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
+import { Banner } from './Azkar.jsx'
 
 export default function Fatwa() {
   const [data, setData] = useState(null)
@@ -29,6 +30,7 @@ export default function Fatwa() {
 
   return (
     <div>
+      <Banner img="fatwa-banner.jpg" title="﴿ فَاسْأَلُوا أَهْلَ الذِّكْرِ إِن كُنتُمْ لَا تَعْلَمُونَ ﴾" sub="96 فتوى بأرقامها ومراجعها" />
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
         <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0, display: 'flex', gap: 9, alignItems: 'center' }}>
           <Icon name="fatwa" /> الفتاوى

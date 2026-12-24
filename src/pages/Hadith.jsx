@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { loadJSON } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
+import { Banner } from './Azkar.jsx'
 
 const BOOKS = [
   { id: 'bukhari', file: 'hadith-bukhari', label: 'صحيح البخاري', badge: 'الإمام البخاري' },
@@ -129,6 +130,8 @@ export default function Hadith() {
           />
         </div>
       </div>
+
+      <Banner img="hadith-banner.jpg" title="﴿ إِنَّمَا يَتَّقُ اللَّهَ مِنْ عِبَادِهِ الْعُلَمَاءُ ﴾" sub="11 كتابًا · أكثر من 50 ألف حديث" />
 
       {/* اختيار الكتاب */}
       <div style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>

@@ -4,6 +4,7 @@ import { usePrayer } from '../prayer-context.jsx'
 import { useStore } from '../store.jsx'
 import { loadJSON, getQuran, BASE_URL } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
+import AdSlot from '../components/AdSlot.jsx'
 
 const SECTIONS = [
   {
@@ -15,6 +16,7 @@ const SECTIONS = [
       { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: '' },
       { to: '/zakat', icon: 'zakat', label: 'حاسبة الزكاة', desc: 'النصاب وال٢٫٥٪', cls: 'green' },
       { to: '/guide', icon: 'guide', label: 'دليل العبادة', desc: 'وضوء وصلاة بخطوات متحركة', cls: 'green' },
+      { to: '/sunnah', icon: 'pray', label: 'السنن النبوية', desc: '28 سنن مأثورة بالدليل', cls: '' },
     ],
   },
   {
@@ -226,6 +228,8 @@ export default function Home() {
           </Link>
         </div>
       )}
+
+      <AdSlot />
     </div>
   )
 }

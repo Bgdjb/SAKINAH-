@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { loadJSON } from '../lib/data.js'
 import { useStore } from '../store.jsx'
 import Icon from '../components/Icon.jsx'
-import { PageHead } from './Azkar.jsx'
+import { PageHead, Banner } from './Azkar.jsx'
 
 export default function Names() {
   const [list, setList] = useState(null)
@@ -22,6 +22,7 @@ export default function Names() {
 
   return (
     <div>
+      <Banner img="names-banner.jpg" title="﴿ وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا ﴾" sub="99 اسمًا مع معانيها" />
       <PageHead
         title="أسماء الله الحسنى"
         desc="تِسْعَةٌ وَتِسْعُونَ اسْمًا — مَنْ أَحْصَاهَا دَخَلَ الْجَنَّةَ (متفق عليه). اضغط أي اسم لمعناه."

@@ -173,6 +173,24 @@ async function resolve(question, store) {
     out.push(...hits)
   }
 
+  //3b) بحث في السنن النبوية
+  if (out.length < 2) {
+    if (!store.sunnah) store.sunnah = await loadJSON('sunnah').catch(() => null)
+    if (store.sunnah) {
+      const shits = []
+      for (const g of store.sunnah.groups) {
+        for (const it of g.items) {
+          if (norm(it.text).includes(nq) || question.split(' ').some((w) => w.length > 3 && norm(it.text).includes(norm(w)))) {
+            shits.push({ text: `${it.title}: ${it.text}`, src: it.source, link: '/sunnah', linkLabel: 'صفحة السنن' })
+            if (shits.length >= 2) break
+          }
+        }
+        if (shits.length >= 2) break
+      }
+      out.push(...shits)
+    }
+  }
+
   //4) بحث في الحديث عند طلب صريح — في كل الكتب (البخاري ومسلم أولاً ثم السنن والمسانيد)
   if (/حديث|بخاري|مسلم|ترمذي|نسائي|أبو.?داود|ابن.?ماجه|أحمد|رياض|شمائل|الأربعون|رواه/.test(question)) {
     const order = [
