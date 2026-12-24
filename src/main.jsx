@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { StoreProvider } from './store.jsx'
+import { BASE_URL } from './lib/data.js'
 import '@fontsource/cairo/300.css'
 import '@fontsource/cairo/400.css'
 import '@fontsource/cairo/500.css'
@@ -28,3 +29,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </HashRouter>
   </React.StrictMode>,
 )
+
+/* العمل بدون إنترنت: يسجل service worker الذي يحفظ التطبيق والبيانات بعد أول زيارة */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${BASE_URL}sw.js`, { scope: BASE_URL }).catch(() => {})
+  })
+}

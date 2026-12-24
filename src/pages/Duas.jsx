@@ -33,7 +33,7 @@ export default function Duas() {
 
   return (
     <div>
-      <Banner img="duas-banner.jpg" title="﴿ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً ﴾" sub="39 دعاءً —20 قرآنيًا و19 نبويًا" />
+      <Banner img="duas-banner.jpg" title="﴿ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً ﴾" sub="48 دعاءً — 26 قرآنيًا و22 نبويًا" />
       <PageHead title="الأدعية" desc="أدعية قرآنية ونبوية — نصها كما ورد، ومصدرها مذكور تحت كل دعاء. استمع بالآيات بصوت مشاهير القراء، وباقي الأدعية بقراءة آلية من جهازك." extra={<ReciterPick reciter={reciter} setReciter={setReciter} />} />
       <div className="card" style={{ padding: 12, marginBottom: 16 }}>
         <input className="input" placeholder="🔍 ابحث في الأدعية..." value={search} onChange={(e) => setSearch(e.target.value)} />

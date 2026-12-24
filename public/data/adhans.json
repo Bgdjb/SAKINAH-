@@ -379,5 +379,69 @@
   "place": "الرياض — السعودية",
   "file": "riyadh.mp3",
   "famous": false
+ },
+ {
+  "id": "makkah-mala-3",
+  "title": "أذان الحرم المكي (٣) — الشيخ علي ملا",
+  "muezzin": "الشيخ علي بن أحمد ملا",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-mala-3.mp3",
+  "famous": false
+ },
+ {
+  "id": "makkah-mala-4",
+  "title": "أذان الحرم المكي (٤) — الشيخ علي ملا",
+  "muezzin": "الشيخ علي بن أحمد ملا",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-mala-4.mp3",
+  "famous": false
+ },
+ {
+  "id": "makkah-mala-5",
+  "title": "أذان الحرم المكي (٥) — الشيخ علي ملا",
+  "muezzin": "الشيخ علي بن أحمد ملا",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-mala-5.mp3",
+  "famous": false
+ },
+ {
+  "id": "makkah-mala-6",
+  "title": "أذان الحرم المكي (٦) — الشيخ علي ملا",
+  "muezzin": "الشيخ علي بن أحمد ملا",
+  "place": "المسجد الحرام — مكة",
+  "file": "makkah-mala-6.mp3",
+  "famous": false
+ },
+ {
+  "id": "rajehe-2",
+  "title": "أذان مسجد الراجحي (٢)",
+  "muezzin": "من مُؤذني مسجد الراجحي",
+  "place": "الرياض — السعودية",
+  "file": "rajehe-2.mp3",
+  "famous": false
+ },
+ {
+  "id": "rajehe-3",
+  "title": "أذان مسجد الراجحي (٣)",
+  "muezzin": "من مُؤذني مسجد الراجحي",
+  "place": "الرياض — السعودية",
+  "file": "rajehe-3.mp3",
+  "famous": false
+ },
+ {
+  "id": "fajr-cairo",
+  "title": "أذان الفجر — القاهرة (مصر)",
+  "muezzin": "من مُؤذني القاهرة",
+  "place": "القاهرة — مصر",
+  "file": "fajr-cairo.mp3",
+  "famous": false
+ },
+ {
+  "id": "adal-malek",
+  "title": "أذان الشيخ عادل ملك عبدالله المصري",
+  "muezzin": "الشيخ عادل ملك عبدالله المصري",
+  "place": "القاهرة — مصر",
+  "file": "adal-malek.mp3",
+  "famous": false
  }
 ]

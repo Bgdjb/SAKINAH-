@@ -189,7 +189,7 @@ export default function Azkar() {
 
   return (
     <div>
-      <Banner img="azkar-banner.jpg" title="﴿ وَاذْكُر رَّبَّكَ كَثِيرًا ﴾" sub="22 فئة ·114 ذكرًا بمصادرها" />
+      <Banner img="azkar-banner.jpg" title="﴿ وَاذْكُر رَّبَّكَ كَثِيرًا ﴾" sub="22 فئة · 121 ذكرًا بمصادرها" />
       <PageHead title="الأذكار" desc={data.note} extra={<ReciterPick reciter={reciter} setReciter={setReciter} />} />
       <div className="grid-3">
         {data.categories.map((c, i) => (

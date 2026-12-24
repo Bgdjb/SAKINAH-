@@ -5,6 +5,15 @@ import Icon from '../components/Icon.jsx'
 const BOOKS = [
   { id: 'bukhari', file: 'hadith-bukhari', label: 'صحيح البخاري', badge: 'الإمام البخاري' },
   { id: 'muslim', file: 'hadith-muslim', label: 'صحيح مسلم', badge: 'الإمام مسلم' },
+  { id: 'nawawi40', file: 'hadith-nawawi40', label: 'الأربعون النووية', badge: 'الإمام النووي' },
+  { id: 'qudsi40', file: 'hadith-qudsi40', label: 'الأربعون القدسية', badge: 'الإمام النووي' },
+  { id: 'riyad', file: 'hadith-riyad', label: 'رياض الصالحين', badge: 'الإمام النووي' },
+  { id: 'shamail', file: 'hadith-shamail', label: 'الشمائل المحمدية', badge: 'الإمام الترمذي' },
+  { id: 'abudawud', file: 'hadith-abudawud', label: 'سنن أبي داود', badge: 'الإمام أبو داود' },
+  { id: 'tirmidhi', file: 'hadith-tirmidhi', label: 'الجامع للترمذي', badge: 'الإمام الترمذي' },
+  { id: 'nasai', file: 'hadith-nasai', label: 'سنن النسائي', badge: 'الإمام النسائي' },
+  { id: 'ibnmajah', file: 'hadith-ibnmajah', label: 'سنن ابن ماجه', badge: 'الإمام ابن ماجه' },
+  { id: 'ahmed', file: 'hadith-ahmed', label: 'مسند الإمام أحمد', badge: 'الإمام أحمد' },
 ]
 
 const cache = {}

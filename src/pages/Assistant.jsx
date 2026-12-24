@@ -173,20 +173,31 @@ async function resolve(question, store) {
     out.push(...hits)
   }
 
-  //4) بحث في الحديث عند طلب صريح
-  if (/حديث|بخاري|مسلم|رواه/.test(question)) {
-    const file = /بخاري/.test(question) ? 'hadith-bukhari' : 'hadith-muslim'
-    const data = await loadJSON(file).catch(() => null)
-    if (data) {
-      const key = norm(question.replace(/حديث|بخاري|مسلم|عن|في|رواه/g, '').trim())
-      const found = data.hadiths.find((h) => key.length >= 3 && norm(h.t).includes(key))
-      if (found) {
-        const ch = data.chapters.find((c) => c.id === found.c)
-        out.push({
-          text: found.t.length > 420 ? found.t.slice(0, 420) + '…' : found.t,
-          src: `${data.title} — ${ch?.title || ''} · حديث ${found.n} (تحميل عند الطلب)`,
-          link: '/hadith', linkLabel: 'افتح الصحيحين',
-        })
+  //4) بحث في الحديث عند طلب صريح — في كل الكتب (البخاري ومسلم أولاً ثم السنن والمسانيد)
+  if (/حديث|بخاري|مسلم|ترمذي|نسائي|أبو.?داود|ابن.?ماجه|أحمد|رياض|شمائل|الأربعون|رواه/.test(question)) {
+    const order = [
+      [/بخاري/, 'hadith-bukhari'], [/مسلم/, 'hadith-muslim'], [/ترمذي/, 'hadith-tirmidhi'],
+      [/نسائي/, 'hadith-nasai'], [/أبو.?داود/, 'hadith-abudawud'], [/ابن.?ماجه/, 'hadith-ibnmajah'],
+      [/أحمد|مسند/, 'hadith-ahmed'], [/رياض/, 'hadith-riyad'], [/شمائل/, 'hadith-shamail'],
+      [/نووي|الأربعون/, 'hadith-nawawi40'], [/قدس/, 'hadith-qudsi40'],
+    ]
+    const named = order.find(([re]) => re.test(question))
+    const key = norm(question.replace(/حديث|بخاري|مسلم|ترمذي|نسائي|أبو.?داود|ابن.?ماجه|أحمد|رياض|شمائل|الأربعون|نووي|قدس|عن|في|رواه/g, '').trim())
+    if (key.length >= 3) {
+      const files = named ? [named[1]] : ['hadith-bukhari', 'hadith-muslim']
+      for (const file of files) {
+        const data = await loadJSON(file).catch(() => null)
+        if (!data) continue
+        const found = data.hadiths.find((h) => norm(h.t).includes(key))
+        if (found) {
+          const ch = data.chapters.find((c) => c.id === found.c)
+          out.push({
+            text: found.t.length > 420 ? found.t.slice(0, 420) + '…' : found.t,
+            src: `${data.title} — ${ch?.title || ''} · حديث ${found.n} (تحميل عند الطلب)`,
+            link: '/hadith', linkLabel: named ? 'افتح الكتاب' : 'افتح الصحيحين',
+          })
+          break
+        }
       }
     }
   }

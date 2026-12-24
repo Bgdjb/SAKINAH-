@@ -4,22 +4,42 @@ import Icon from '../components/Icon.jsx'
 
 /* مركز التحميل — حفظ محتوى سكينة الموثّق على الجهاز لقراءته بدون إنترنت. */
 
+const DATA_FILES = [
+  'quran.json', 'chapters.json', 'parts.json', 'tafsir.json', 'reciters.json',
+  'adhans.json', 'azkar.json', 'duas.json', 'tasbih.json', 'fatwas.json',
+  'asma.json', 'virtues.json',
+  'hadith-bukhari.json', 'hadith-muslim.json', 'hadith-nawawi40.json',
+  'hadith-qudsi40.json', 'hadith-riyad.json', 'hadith-shamail.json',
+  'hadith-abudawud.json', 'hadith-ahmed.json', 'hadith-ibnmajah.json',
+  'hadith-nasai.json', 'hadith-tirmidhi.json',
+]
+
 const GROUPS = [
+  {
+    title: 'العمل بدون إنترنت', icon: 'download',
+    items: [
+      {
+        id: 'offline-pack', offline: true,
+        name: 'تنزيل حزمة سكينة الكاملة',
+        desc: 'التطبيق نفسه + المصحف والتفسير + 11 كتابًا من الحديث + الأذكار والأدعية + الأذانات الصوتية — يُحفظ في المتصفح مرة واحدة، وبعدها يعمل كل شيء بدون إنترنت.',
+      },
+    ],
+  },
   {
     title: 'القرآن الكريم', icon: 'quran',
     items: [
       { id: 'quran', name: 'المصحف كاملًا', desc: '6236 آية برواية ورش — مع البيانات', file: 'quran.json' },
       { id: 'chapters', name: 'فهرس السور', desc: '114 سورة: الأسماء والأنواع وعدد الآيات', file: 'chapters.json' },
       { id: 'parts', name: 'فهرس الأجزاء', desc: '30 جزءًا: حدود الآيات في كل جزء', file: 'parts.json' },
-      { id: 'tafsir', name: 'التفسير الميسر + ابن كثير + السعدي', desc: 'تلاوات موثقة لأكثر من2000 آية', file: 'tafsir.json' },
+      { id: 'tafsir', name: 'التفسير الميسر + ابن كثير + السعدي', desc: 'تلاوات موثقة لأكثر من 2000 آية', file: 'tafsir.json' },
       { id: 'reciters', name: 'فهرس القراء', desc: '40 قارئًا مع روابط تلاواتهم', file: 'reciters.json' },
     ],
   },
   {
     title: 'الأذكار والأدعية', icon: 'azkar',
     items: [
-      { id: 'azkar', name: 'الأذكار الكاملة', desc: 'صباح ومساء وأدعية — مع الأحكام', file: 'azkar.json' },
-      { id: 'duas', name: 'الأدعية المختارة', desc: '39 دعاءً قرآنيًا ونبوية بمصادرها', file: 'duas.json' },
+      { id: 'azkar', name: 'الأذكار الكاملة', desc: '121 ذكرًا للصباح والمساء والأدعية — مع المصادر', file: 'azkar.json' },
+      { id: 'duas', name: 'الأدعية المختارة', desc: '48 دعاءً قرآنيًا ونبوية بمصادرها', file: 'duas.json' },
       { id: 'tasbih', name: 'بيانات التسبيح', desc: 'الذكر المأثور وحكمه', file: 'tasbih.json' },
     ],
   },
@@ -28,10 +48,19 @@ const GROUPS = [
     items: [
       { id: 'hadith-bukhari', name: 'صحيح البخاري', desc: '7277 حديثًا كاملًا — كبير الحجم', file: 'hadith-bukhari.json', big: true },
       { id: 'hadith-muslim', name: 'صحيح مسلم', desc: '7459 حديثًا كاملًا — كبير الحجم', file: 'hadith-muslim.json', big: true },
+      { id: 'hadith-nawawi40', name: 'الأربعون النووية', desc: '42 حديثًا مع اختيارات النووي', file: 'hadith-nawawi40.json', big: true },
+      { id: 'hadith-qudsi40', name: 'الأربعون القدسية', desc: '40 حديثًا قرسيًا بمصادرها', file: 'hadith-qudsi40.json', big: true },
+      { id: 'hadith-riyad', name: 'رياض الصالحين', desc: '1896 حديثًا في 20 كتابًا', file: 'hadith-riyad.json', big: true },
+      { id: 'hadith-shamail', name: 'الشمائل المحمدية', desc: '402 أحاديث في صفاته ﷺ', file: 'hadith-shamail.json', big: true },
+      { id: 'hadith-abudawud', name: 'سنن أبي داود', desc: '5276 حديثًا — كبير الحجم', file: 'hadith-abudawud.json', big: true },
+      { id: 'hadith-tirmidhi', name: 'الجامع للترمذي', desc: '4053 أحاديث ومتونها', file: 'hadith-tirmidhi.json', big: true },
+      { id: 'hadith-nasai', name: 'سنن النسائي', desc: '5768 حديثًا — كبير الحجم', file: 'hadith-nasai.json', big: true },
+      { id: 'hadith-ibnmajah', name: 'سنن ابن ماجه', desc: '4345 حديثًا — كبير الحجم', file: 'hadith-ibnmajah.json', big: true },
+      { id: 'hadith-ahmed', name: 'مسند الإمام أحمد', desc: '1374 حديثًا مختارات من المسند', file: 'hadith-ahmed.json', big: true },
       { id: 'fatwas', name: 'الفتاوى الموثقة', desc: '96 فتوى بأرقامها ومراجعها', file: 'fatwas.json' },
       { id: 'asma', name: 'أسماء الله الحسنى', desc: '99 اسمًا مع معانيها', file: 'asma.json' },
-      { id: 'virtues', name: 'الفضائل والأحاديث', desc: 'مختارات موثقة بمصادرها', file: 'virtues.json' },
-      { id: 'adhans', name: 'فهرس الأذانات', desc: '43 أذانًا —39 ملفًا داخل التطبيق', file: 'adhans.json' },
+      { id: 'virtues', name: 'الفضائل والأحاديث', desc: '29 بطاقة موثقة بمصادرها', file: 'virtues.json' },
+      { id: 'adhans', name: 'فهرس الأذانات', desc: '51 أذانًا — 47 ملفًا داخل التطبيق', file: 'adhans.json' },
     ],
   },
 ]
@@ -58,6 +87,76 @@ async function downloadFile(url, filename) {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
   return blob.size
+}
+
+/* حزمة العمل بدون إنترنت — تكتب في نفس مخزن الـ service worker ليعمل التطبيق بلا شبكة */
+function OfflinePack({ onMsg }) {
+  const [state, setState] = useState('idle') // idle | busy | done | err
+  const [prog, setProg] = useState({ done: 0, total: 0 })
+
+  const go = async () => {
+    if (!('caches' in window)) { onMsg('متصفحك لا يدعم التخزين المحلي — جرّب Chrome أو Edge'); return }
+    setState('busy')
+    try {
+      const cache = await caches.open('sakinah-offline-v1')
+      const urls = [
+        BASE_URL, `${BASE_URL}index.html`, `${BASE_URL}manifest.webmanifest`, `${BASE_URL}icon.png`,
+        ...DATA_FILES.map((f) => `${BASE_URL}data/${f}`),
+      ]
+      // ملفات الأذان الصوتية من الفهرس
+      try {
+        const adhans = await (await fetch(`${BASE_URL}data/adhans.json`)).json()
+        for (const a of adhans) if (a.file) urls.push(`${BASE_URL}audio/adhan/${a.file}`)
+      } catch {}
+      setProg({ done: 0, total: urls.length })
+      let done = 0
+      for (const u of urls) {
+        try {
+          const hit = await cache.match(u)
+          if (!hit) {
+            const res = await fetch(u)
+            if (res && res.ok) await cache.put(u, res.clone())
+          }
+        } catch {}
+        done += 1
+        setProg({ done, total: urls.length })
+      }
+      setState('done')
+      onMsg('✓ اكتملت الحزمة — افتح التطبيق بدون إنترنت وسيعمل كل شيء: المصحف والتفسير والأحاديث والأذكار والأدعية والأذانات')
+    } catch {
+      setState('err')
+      onMsg('تعذّر تجهيز الحزمة — تحقق من الاتصال وأعد المحاولة')
+    }
+  }
+
+  const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0
+  return (
+    <div className="card" style={{ padding: 15, display: 'flex', gap: 13, alignItems: 'center' }}>
+      <div className="tile-ico" style={{ width: 46, height: 46, flexShrink: 0 }}>
+        <Icon name="download" size={20} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontWeight: 800, fontSize: 15 }}>{state === 'done' ? '✓ الحزمة محفوظة في جهازك' : 'تنزيل حزمة سكينة الكاملة'}</div>
+        <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 3, lineHeight: 1.7 }}>
+          {state === 'busy'
+            ? `جارٍ الحفظ… ${prog.done} من ${prog.total} ملفًا (${pct}%)`
+            : 'التطبيق + القرآن والتفسير + 11 كتابًا من الحديث + الأذكار والأدعية + الأذانات — لكل شيء بدون إنترنت.'}
+        </div>
+        {state === 'busy' && (
+          <div style={{ height: 6, background: 'color-mix(in srgb, var(--green) 18%, transparent)', borderRadius: 4, marginTop: 7, overflow: 'hidden' }}>
+            <div style={{ width: `${pct}%`, height: '100%', background: 'var(--green)', transition: 'width .3s' }} />
+          </div>
+        )}
+      </div>
+      <button
+        className={'btn ' + (state === 'done' ? 'btn-green' : 'btn-gold')}
+        onClick={go} disabled={state === 'busy'}
+        style={{ flexShrink: 0, minWidth: 110 }}
+      >
+        {state === 'busy' ? `${pct}%` : state === 'done' ? 'إعادة التحديث' : 'جهّز كل شيء'}
+      </button>
+    </div>
+  )
 }
 
 function Card({ item, onMsg }) {
@@ -102,7 +201,7 @@ function Card({ item, onMsg }) {
 
 export default function DownloadPage() {
   const [msg, setMsg] = useState('')
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 6000); return () => clearTimeout(t) }, [msg])
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 8000); return () => clearTimeout(t) }, [msg])
 
   const total = GROUPS.reduce((n, g) => n + g.items.length, 0)
 
@@ -112,7 +211,7 @@ export default function DownloadPage() {
         <Icon name="download" /> مركز التحميل
       </h2>
       <div style={{ fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.9, marginBottom: 16 }}>
-        احفظ ملفات المحتوى الموثّق ({total} ملفًا) على جهازك لقراءتها في أي وقت — كل ملف مفتوح المصدر داخل التطبيق نفسه.
+        احفظ ملفات المحتوى الموثّق ({total} ملفًا) على جهازك، أو خزّن حزمة «العمل بدون إنترنت» ليعمل التطبيق كاملًا بلا شبكة.
         <b style={{ color: 'var(--gold)' }}> تنبيه:</b> تحميل الملف يحفظه في مجلد التنزيلات، ولا يُغيّر نسخة التطبيق العاملة.
       </div>
 
@@ -124,7 +223,9 @@ export default function DownloadPage() {
             <Icon name={g.icon} size={16} /> {g.title}
           </div>
           <div style={{ display: 'grid', gap: 10 }}>
-            {g.items.map((it) => <Card key={it.id} item={it} onMsg={setMsg} />)}
+            {g.items.map((it) => (it.offline
+              ? <OfflinePack key={it.id} onMsg={setMsg} />
+              : <Card key={it.id} item={it} onMsg={setMsg} />))}
           </div>
         </section>
       ))}

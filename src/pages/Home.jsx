@@ -9,7 +9,7 @@ const SECTIONS = [
   {
     title: 'العبادات', tiles: [
       { to: '/prayer', icon: 'clock', label: 'مواقيت الصلاة', desc: 'مع العدّاد التنازلي', cls: '' },
-      { to: '/adhan', icon: 'adhan', label: 'الأذانات', desc: '٤٣ أذانًا — أغلبها بدون إنترنت', cls: 'green' },
+      { to: '/adhan', icon: 'adhan', label: 'الأذانات', desc: '٥١ أذانًا — أغلبها بدون إنترنت', cls: 'green' },
       { to: '/qibla', icon: 'qibla', label: 'اتجاه القبلة', desc: 'بوصلة دقيقة', cls: '' },
       { to: '/mosques', icon: 'mosque', label: 'أقرب المساجد', desc: 'خريطة ومسافة حولك', cls: 'green' },
       { to: '/tasbih', icon: 'beads', label: 'السبحة', desc: 'عدّاد ذكي', cls: '' },
@@ -28,7 +28,7 @@ const SECTIONS = [
     title: 'المعرفة والتوثيق', tiles: [
       { to: '/names', icon: 'crown', label: 'أسماء الله الحسنى', desc: '٩٩ اسمًا مع معانيها', cls: 'green' },
       { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث', desc: 'أحاديث صحيحة مخرّجة', cls: '' },
-      { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح', desc: 'البخاري ومسلم كاملًا', cls: 'green' },
+      { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح', desc: '11 كتب كاملة: البخاري ومسلم والسنن', cls: 'green' },
       { to: '/fatwa', icon: 'fatwa', label: 'الفتاوى', desc: 'مختارات موثّقة بأرقامها', cls: '' },
       { to: '/assistant', icon: 'spark', label: 'اسأل سكينة', desc: 'بحث ذكي في المحتوى الموثّق', cls: 'green' },
     ],
