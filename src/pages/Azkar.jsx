@@ -1,9 +1,27 @@
 import React, { useEffect, useState } from 'react'
-import { loadJSON } from '../lib/data.js'
+import { loadJSON, BASE_URL } from '../lib/data.js'
 import { playAyah, speak, stopVoice, parseAyah, RECITERS, DEFAULT_RECITER } from '../lib/voice.js'
 import Icon from '../components/Icon.jsx'
 
 const CAT_COLORS = ['', 'green', 'gold', 'blue']
+
+/* شعار زخرفي مرسوم بالذكاء الاصطناعي — لا صور حقيقية */
+export function Banner({ img, title, sub }) {
+  return (
+    <div style={{ height: 130, borderRadius: 16, overflow: 'hidden', marginBottom: 16, position: 'relative',
+      backgroundImage: `url(${BASE_URL}img/${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to left, rgba(6,14,10,.15), rgba(6,14,10,.72))' }} />
+      <b style={{ position: 'absolute', insetInlineStart: 18, bottom: 14, color: '#fff', fontSize: 18, textShadow: '0 2px 8px rgba(0,0,0,.5)' }}>
+        {title}
+      </b>
+      {sub && (
+        <span style={{ position: 'absolute', insetInlineStart: 18, top: 12, color: 'rgba(255,255,255,.85)', fontSize: 12.5, fontWeight: 700 }}>
+          {sub}
+        </span>
+      )}
+    </div>
+  )
+}
 
 function Item({ item, color, reciter, summary }) {
   const [count, setCount] = useState(0)
@@ -171,6 +189,7 @@ export default function Azkar() {
 
   return (
     <div>
+      <Banner img="azkar-banner.jpg" title="﴿ وَاذْكُر رَّبَّكَ كَثِيرًا ﴾" sub="22 فئة ·114 ذكرًا بمصادرها" />
       <PageHead title="الأذكار" desc={data.note} extra={<ReciterPick reciter={reciter} setReciter={setReciter} />} />
       <div className="grid-3">
         {data.categories.map((c, i) => (

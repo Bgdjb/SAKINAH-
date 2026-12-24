@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { getCoords, findMosques, directionsLink, haversine, geocodeCity } from '../lib/geo.js'
 import { useStore } from '../store.jsx'
 import Icon from '../components/Icon.jsx'
@@ -57,6 +57,9 @@ export default function Mosques() {
 
   const changeRadius = (r) => { setRadius(r); if (list) search(r) }
 
+  // بحث تلقائي عند فتح الصفحة: يكفي وجود موقع محفوظ أو يطلب الموقع مرة واحدة
+  useEffect(() => { search() /* eslint-disable-line react-hooks/exhaustive-deps */ }, [])
+
   return (
     <div>
       <PageHead
@@ -64,10 +67,17 @@ export default function Mosques() {
         desc="بحث مباشر عن مساجد ومراكز إسلامية حول موقعك من خريطة OpenStreetMap — مع المسافة واتجاه الوصول."
         extra={
           <button className="btn btn-green" onClick={() => search()} disabled={busy}>
-            <Icon name="gps" size={16} /> {busy ? 'جارٍ البحث...' : list ? 'تحديث البحث' : 'تحديد موقعي والبحث'}
+            <Icon name="gps" size={16} /> {busy ? 'جارٍ البحث...' : list ? 'تحديث' : 'تحديد موقعي'}
           </button>
         }
       />
+
+      {!busy && !list && err && (
+        <button className="btn btn-green" style={{ width: '100%', padding: '16px', fontSize: 16.5, marginBottom: 16 }}
+          onClick={() => search()}>
+          <Icon name="gps" size={20} /> ابحث عن أقرب المساجد إليّ
+        </button>
+      )}
 
       {center && (
         <div className="card" style={{ padding: 0, overflow: 'hidden', marginBottom: 14, position: 'relative' }}>
@@ -133,7 +143,15 @@ export default function Mosques() {
 
       {!busy && list && (
         <div style={{ display: 'grid', gap: 10 }}>
-          {list.map((m, i) => (
+          {list.length > 0 && (
+            <div className="card" style={{ padding: '12px 16px', display: 'flex', gap: 10, alignItems: 'center', background: 'color-mix(in srgb, var(--green) 10%, var(--surface))' }}>
+              <Icon name="mosque" size={20} style={{ color: 'var(--green)' }} />
+              <b style={{ fontSize: 14.5 }}>
+                وُجد {list.length.toLocaleString('ar-EG')} مسجدًا ومصلًّى — الأقرب على بُعد {fmtDist(list[0].dist)}
+              </b>
+            </div>
+          )}
+          {[...list].sort((a, b) => a.dist - b.dist).map((m, i) => (
             <div key={m.id} className="list-row">
               <div className="num-badge" style={{ borderColor: 'var(--green)' }}><span>{i + 1}</span></div>
               <div style={{ flex: 1, minWidth: 0 }}>

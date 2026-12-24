@@ -76,22 +76,29 @@ export default function Fatwa() {
                 <span className="hd-no">فتوى {f.no}</span>
               </div>
 
-              <div style={{ background: 'var(--surface-2)', borderRadius: 10, padding: '10px 14px', fontSize: 14.5, lineHeight: 2, color: 'var(--muted)' }}>
-                <b style={{ color: 'var(--gold)' }}>السؤال: </b>{f.q}
-              </div>
+              {f.q && (
+                <div style={{ background: 'var(--surface-2)', borderRadius: 10, padding: '10px 14px', fontSize: 14.5, lineHeight: 2, color: 'var(--muted)' }}>
+                  <b style={{ color: 'var(--gold)' }}>السؤال: </b>{f.q}
+                </div>
+              )}
 
-              {isOpen && (
+              {isOpen && f.a && (
                 <div style={{ marginTop: 10, fontSize: 15.5, lineHeight: 2.15 }}>
                   <b style={{ color: 'var(--green)' }}>الجواب: </b>{f.a}
+                </div>
+              )}
+              {isOpen && !f.a && (
+                <div style={{ marginTop: 10, fontSize: 14, lineHeight: 2, color: 'var(--muted)' }}>
+                  الإجابة الكاملة منشورة على المصدر الأصلي — اضغط «المصدر ↗» أدناه لقراءتها من الموقع الموثّق.
                 </div>
               )}
 
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, flexWrap: 'wrap' }}>
                 <button className="btn btn-ghost" style={{ padding: '6px 14px', fontSize: 13 }} onClick={() => setOpen(isOpen ? null : f.no)}>
-                  {isOpen ? 'إخفاء الجواب ▴' : 'عرض الجواب ▾'}
+                  {isOpen ? 'إخفاء ▴' : (f.a ? 'عرض الجواب ▾' : 'التفاصيل ▾')}
                 </button>
                 <div className="source-line" style={{ margin: 0, flex: 1 }}>
-                  إسلام ويب — مركز الفتوى · رقم {f.no} · {f.date}
+                  {f.src || 'إسلام ويب — مركز الفتوى'} · رقم {f.no}{f.date ? ` · ${f.date}` : ''}
                 </div>
                 <a className="btn btn-ghost" style={{ padding: '6px 12px', fontSize: 12.5, textDecoration: 'none' }}
                    href={f.url} target="_blank" rel="noopener noreferrer">
@@ -104,8 +111,8 @@ export default function Fatwa() {
       </div>
 
       <div style={{ marginTop: 18, fontSize: 13, color: 'var(--muted)', lineHeight: 2 }}>
-        📚 {data.fatwas.length} فتوى مختارة في4 أبواب — تُعرض مع رقم الفتوى ورابطها للمراجعة الأصلية، وتعمل بدون إنترنت بعد فتح الصفحة أولًا.
-        يُزاد فيها تدريجيًا من مصادرها المعتمدة.
+        📚 {data.fatwas.length} فتوى في {topics.length} أبواب — من مركز الفتوى بإسلام ويب ومن الإسلام سؤال وجواب،
+        كل فتوى برقمها ورابطها للمراجعة الأصلية، وتعمل بدون إنترنت بعد فتح الصفحة أولًا.
       </div>
     </div>
   )

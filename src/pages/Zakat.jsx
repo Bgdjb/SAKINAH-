@@ -35,6 +35,7 @@ export default function Zakat() {
   const [debts, setDebts] = useState('')
   const [mode, setMode] = useState('gold')             // gold | silver | manual
   const [manualNisab, setManualNisab] = useState('')
+  const [showMore, setShowMore] = useState(false)      // خيارات إضافية (تظهر عند الحاجة)
 
   const goldVal = num(goldG) * num(goldPrice)
   const silverVal = num(silverG) * num(silverPrice)
@@ -82,7 +83,7 @@ export default function Zakat() {
           ))}
         </div>
         {mode === 'gold' && (
-          <Field label="سعر غرام الذهب في بلدك" hint="مثال: بالجنيه المصري أو الريال أو الدولار — اكتب سعر الغرام الواحد الآن"
+          <Field label="سعر غرام الذهب في بلدك" hint="اكتب سعر الغرام الواحد الآن — مثال:3000 يعني3000 من عملتك للغرام"
             value={goldPrice} onChange={setGoldPrice} unit="لكل غرام" />
         )}
         {mode === 'silver' && (
@@ -107,9 +108,16 @@ export default function Zakat() {
           {mode === 'gold' && <Field label="الذهب بالجرام" value={goldG} onChange={setGoldG} unit="غرام" />}
           {mode === 'silver' && <Field label="الفضة بالجرام" value={silverG} onChange={setSilverG} unit="غرام" />}
           <Field label="الاستثمارات والمتاجر" value={invest} onChange={setInvest} />
-          <Field label="الديون المستحقة لك" hint="ما تعيته من الآخرين وتحتاجه" value={receivables} onChange={setReceivables} />
-          <Field label="الديون عليك الآن" hint="تُخصم من المال الزكوي" value={debts} onChange={setDebts} />
         </div>
+        <button className="btn btn-ghost" style={{ marginTop: 12, fontSize: 13.5 }} onClick={() => setShowMore((v) => !v)}>
+          {showMore ? 'إخفاء الديون ▴' : '➕ لديّ ديون (تُخصم من المال) ▾'}
+        </button>
+        {showMore && (
+          <div className="grid-3" style={{ gap: 14, marginTop: 12 }}>
+            <Field label="الديون المستحقة لك" hint="ما تعيته من الآخرين" value={receivables} onChange={setReceivables} />
+            <Field label="الديون عليك الآن" hint="تُخصم من المال الزكوي" value={debts} onChange={setDebts} />
+          </div>
+        )}
         <div style={{ marginTop: 14, display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 14.5 }}>
           <span>مجموع المال بعد الخصم</span>
           <span style={{ color: wealth >= 0 ? 'var(--green)' : 'var(--danger)' }}>{fmt(wealth)}</span>
@@ -128,6 +136,10 @@ export default function Zakat() {
             <div style={{ fontSize: 40, fontWeight: 800, color: 'var(--gold)', margin: '8px 0' }}>{fmt(zakat)}</div>
             <div style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 700 }}>
               (٢٫٥٪ من {fmt(wealth)}) — تُخرجها بعد حولان الحول على مالك
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 8, lineHeight: 1.9 }}>
+              كيف تخرجها؟ احسب ما تملك اليوم، وعند تمام الحول (سنة قمرية) خُذ2.5% منه وأعطِه لمستحقيه:
+              الفقراء والمساكين والعاملين عليها وما في قلوبهم — ولا تُخرجه من أصل المال ولا تصرفه في البناء والهدايا.
             </div>
           </>
         ) : (

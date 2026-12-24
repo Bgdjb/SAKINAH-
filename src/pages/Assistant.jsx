@@ -73,6 +73,13 @@ export default function Assistant() {
         ))}
       </div>
 
+      {/* وصول سريع للأقسام */}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+        {[['/prayer', '⏰ المواقيت'], ['/qibla', '🕋 القبلة'], ['/zakat', '💰 حاسبة الزكاة'], ['/adhan', '📢 الأذانات']].map(([to, label]) => (
+          <Link key={to} to={to} className="st-chip" style={{ textDecoration: 'none' }}>{label}</Link>
+        ))}
+      </div>
+
       {/* المحادثة */}
       <div ref={boxRef} style={{ display: 'grid', gap: 12, minHeight: 160, maxHeight: '52vh', overflowY: 'auto', padding: 4 }}>
         {msgs.length === 0 && (
@@ -100,7 +107,7 @@ export default function Assistant() {
           </div>
         ))}
         {busy && (
-          <div style={{ alignSelf: 'flex-start' }} className="card" style2="">
+          <div style={{ alignSelf: 'flex-start' }} className="card">
             <span className="spinner" style={{ width: 18, height: 18, display: 'inline-block', verticalAlign: -3 }} /> جارٍ البحث في المحتوى الموثّق…
           </div>
         )}
@@ -108,7 +115,7 @@ export default function Assistant() {
 
       {/* الإدخال */}
       <form onSubmit={(e) => { e.preventDefault(); ask() }} style={{ display: 'flex', gap: 8, position: 'sticky', bottom: 14, background: 'var(--bg)', paddingTop: 10 }}>
-        <input className="input" style={{ flex: 1 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="اكتب سؤالك…" />
+        <input className="input" style={{ flex: 1, padding: '14px 16px', fontSize: 15.5 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="اكتب سؤالك… مثل: كيف أتوضأ؟ ما نصاب الزكاة؟" />
         <button className="btn btn-gold" type="submit" disabled={busy || !q.trim()}>اسأل</button>
       </form>
     </div>
@@ -184,11 +191,18 @@ async function resolve(question, store) {
     }
   }
 
-  //5) بحث في الفتاوى
-  if (!out.length && /فتوى|حكم|يجوز|حرام|واجب/.test(question)) {
+  //5) بحث في الفتاوى (96 فتوى من مصدرين موثوقين)
+  if (!out.length && /فتوى|حكم|يجوز|حرام|واجب|حلال/.test(question)) {
     if (!store.fatwas) store.fatwas = await loadJSON('fatwas').catch(() => null)
-    const f = store.fatwas?.fatwas.find((x) => norm(x.a).includes(nq) || norm(x.title).includes(nq) || question.split(' ').some((w) => w.length > 4 && norm(x.a).includes(norm(w))))
-    if (f) out.push({ text: `${f.title}: ${f.a}`, src: `إسلام ويب — مركز الفتوى ${f.no} · ${f.date}`, link: '/fatwa', linkLabel: 'صفحة الفتاوى' })
+    const words = question.split(' ').filter((w) => w.length > 4)
+    const f = store.fatwas?.fatwas.find((x) =>
+      (x.a && norm(x.a).includes(nq)) || norm(x.title).includes(nq) || (x.q && norm(x.q).includes(nq)) ||
+      words.some((w) => (x.a && norm(x.a).includes(norm(w))) || norm(x.title).includes(norm(w))))
+    if (f) out.push({
+      text: f.a ? `${f.title} — ${f.a}` : `${f.title}. الإجابة الكاملة منشورة على المصدر الأصلي (اضغط «صفحة الفتاوى» ثم المصدر ↗).`,
+      src: `${f.src || 'إسلام ويب — مركز الفتوى'} · رقم ${f.no}${f.date ? ' · ' + f.date : ''}`,
+      link: '/fatwa', linkLabel: 'صفحة الفتاوى',
+    })
   }
 
   if (!out.length) {

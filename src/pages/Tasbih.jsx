@@ -13,11 +13,12 @@ const PHRASES = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِل
 
 export default function Tasbih() {
   const { settings, set } = useStore()
-  const [count, setCount] = useState(0)
-  const [round, setRound] = useState(0)
-  const [target, setTarget] = useState(33)
+  // استمرار العدّ عند العودة للصفحة (محفوظ على الجهاز)
+  const [count, setCount] = useState(() => settings.tasbihCount || 0)
+  const [round, setRound] = useState(() => settings.tasbihRound || 0)
+  const [target, setTarget] = useState(() => settings.tasbihTarget || 33)
   const [phrase, setPhrase] = useState(0)
-  const [preset, setPreset] = useState('33')
+  const [preset, setPreset] = useState(() => settings.tasbihPreset || '33')
   const [phase, setPhase] = useState(0)          // في وضع33×3:0=سبحان،1=الحمد،2=الكبرى
   const [flash, setFlash] = useState(false)      // وميض إتمام الدورة
   const [vibrate, setVibrate] = useState(true)
@@ -41,8 +42,14 @@ export default function Tasbih() {
     }
   }
 
+  useEffect(() => {
+    set({ tasbihCount: count, tasbihRound: round, tasbihTarget: target, tasbihPreset: preset })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count, round, target, preset])
+
   const reset = () => { setCount(0); setRound(0) }
   const pct = (count / target) * 100
+  const ar = (n) => Number(n).toLocaleString('ar-EG')
 
   return (
     <div>
@@ -86,14 +93,14 @@ export default function Tasbih() {
             strokeDasharray={`${(pct / 100) * 553} 553`} style={{ transition: 'stroke-dasharray .2s' }} />
         </svg>
         <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-          <div className="countdown-num" style={{ fontSize: 64 }}>{count}</div>
-          <div style={{ color: 'var(--muted)', fontWeight: 700, fontSize: 14 }}>من {target}</div>
+          <div className="countdown-num" style={{ fontSize: 64 }}>{ar(count)}</div>
+          <div style={{ color: 'var(--muted)', fontWeight: 700, fontSize: 14 }}>من {ar(target)}</div>
           <div style={{ fontFamily: 'var(--font-quran)', fontSize: 22, marginTop: 8, color: 'var(--gold)' }}>
             {preset === '333' ? PHRASES[phase] : PHRASES[phrase % PHRASES.length]}
           </div>
           {preset === '333' && (
             <div style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 700, marginTop: 4 }}>
-              الدورة {phase + 1} من3
+              الذكر {phase + 1} من3
             </div>
           )}
         </div>
@@ -101,10 +108,11 @@ export default function Tasbih() {
       </div>
 
       <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap', marginTop: 18 }}>
-        <div className="chip">الدورات المكتملة: <b style={{ color: 'var(--gold)' }}>{round}</b></div>
-        <div className="chip">في هذه الجلسة: <b style={{ color: 'var(--gold)' }}>{count}</b></div>
+        <div className="chip">الدورات المكتملة: <b style={{ color: 'var(--gold)' }}>{ar(round)}</b></div>
+        <div className="chip">العدّاد الحالي: <b style={{ color: 'var(--gold)' }}>{ar(count)}</b></div>
       </div>
 
+      {preset !== '333' && (
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 16, flexWrap: 'wrap' }}>
         <button className="btn btn-ghost" onClick={() => setPhrase((p) => (p + PHRASES.length - 1) % PHRASES.length)}>
           <Icon name="chevR" size={15} /> الذكر السابق
@@ -113,6 +121,7 @@ export default function Tasbih() {
           الذكر التالي <Icon name="chevL" size={15} />
         </button>
       </div>
+      )}
 
       <div className="card" style={{ marginTop: 22, padding: 16, fontSize: 13.5, color: 'var(--muted)', lineHeight: 2 }}>
         <Icon name="star" size={15} style={{ color: 'var(--gold)', verticalAlign: -3 }} />فضل الذكر:

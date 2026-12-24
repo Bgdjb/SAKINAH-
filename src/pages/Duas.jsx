@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { loadJSON } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
-import { PageHead, ReciterPick } from './Azkar.jsx'
+import { PageHead, ReciterPick, Banner } from './Azkar.jsx'
 import { playAyah, speak, stopVoice, parseAyah, RECITERS, DEFAULT_RECITER } from '../lib/voice.js'
 
 export default function Duas() {
@@ -33,6 +33,7 @@ export default function Duas() {
 
   return (
     <div>
+      <Banner img="duas-banner.jpg" title="﴿ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً ﴾" sub="39 دعاءً —20 قرآنيًا و19 نبويًا" />
       <PageHead title="الأدعية" desc="أدعية قرآنية ونبوية — نصها كما ورد، ومصدرها مذكور تحت كل دعاء. استمع بالآيات بصوت مشاهير القراء، وباقي الأدعية بقراءة آلية من جهازك." extra={<ReciterPick reciter={reciter} setReciter={setReciter} />} />
       <div className="card" style={{ padding: 12, marginBottom: 16 }}>
         <input className="input" placeholder="🔍 ابحث في الأدعية..." value={search} onChange={(e) => setSearch(e.target.value)} />
