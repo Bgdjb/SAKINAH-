@@ -15,6 +15,9 @@ const BOOKS = [
   { id: 'nasai', file: 'hadith-nasai', label: 'سنن النسائي', badge: 'الإمام النسائي' },
   { id: 'ibnmajah', file: 'hadith-ibnmajah', label: 'سنن ابن ماجه', badge: 'الإمام ابن ماجه' },
   { id: 'ahmed', file: 'hadith-ahmed', label: 'مسند الإمام أحمد', badge: 'الإمام أحمد' },
+  { id: 'aladab', file: 'hadith-aladab', label: 'الأدب المفرد', badge: 'الإمام البخاري' },
+  { id: 'bulugh', file: 'hadith-bulugh', label: 'بلوغ المرام', badge: 'ابن حجر العسقلاني' },
+  { id: 'mishkat', file: 'hadith-mishkat', label: 'مشكاة المصابيح', badge: 'الإمام التبريزي' },
 ]
 
 const cache = {}
@@ -131,7 +134,7 @@ export default function Hadith() {
         </div>
       </div>
 
-      <Banner img="hadith-banner.jpg" title="﴿ إِنَّمَا يَتَّقُ اللَّهَ مِنْ عِبَادِهِ الْعُلَمَاءُ ﴾" sub="11 كتابًا · أكثر من 50 ألف حديث" />
+      <Banner img="hadith-banner.jpg" title="﴿ إِنَّمَا يَتَّقُ اللَّهَ مِنْ عِبَادِهِ الْعُلَمَاءُ ﴾" sub="14 كتابًا · 45,453 حديثًا" />
 
       {/* اختيار الكتاب */}
       <div style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>

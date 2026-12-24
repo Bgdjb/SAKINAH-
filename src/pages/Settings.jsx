@@ -7,10 +7,14 @@ import { usePlayer } from '../player.jsx'
 import Icon from '../components/Icon.jsx'
 import { PageHead } from './Azkar.jsx'
 import SupportCard from '../components/SupportCard.jsx'
+import { BASE_URL } from '../lib/data.js'
 
 export default function Settings() {
   const { settings, set } = useStore()
   const prayer = usePrayer()
+  const [notifPerm, setNotifPerm] = useState(() => (
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
+  ))
   const player = usePlayer()
   const [city, setCity] = useState(settings.city)
   const [country, setCountry] = useState(settings.country)
@@ -127,14 +131,39 @@ export default function Settings() {
           </b>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button className={'btn ' + (settings.autoAdhan ? 'btn-green' : '')} style={{ padding: '10px 18px' }}
-              onClick={() => set({ autoAdhan: !settings.autoAdhan })}>
+              onClick={() => {
+                const next = !settings.autoAdhan
+                set({ autoAdhan: next })
+                if (next) {
+                  try { Notification.requestPermission().then((p) => setNotifPerm(p)).catch(() => {}) } catch {}
+                  // فتح مسار الصوت بموافقة المستخدم: نغمة أذان قصيرة
+                  try {
+                    const a = new Audio(`${BASE_URL}audio/adhan/makkah-haram.mp3`)
+                    a.volume = 0.25
+                    a.play().then(() => { setTimeout(() => { try { a.pause() } catch {} }, 1500) }).catch(() => {})
+                  } catch {}
+                }
+              }}>
               <Icon name="bell" size={16} /> {settings.autoAdhan ? 'الأذان التلقائي مُفعّل' : 'تفعيل الأذان التلقائي'}
             </button>
             <span className="chip">الأذان: {settings.adhanId}</span>
             <a href="#/adhan" className="btn" style={{ textDecoration: 'none' }}>تغيير صوت الأذان</a>
+            {'Notification' in window && notifPerm !== 'granted' && notifPerm !== 'unsupported' && notifPerm !== 'denied' && (
+              <button className="btn" onClick={() => { try { Notification.requestPermission().then((p) => setNotifPerm(p)).catch(() => {}) } catch {} }}>
+                <Icon name="bell" size={15} /> تفعيل الإشعارات
+              </button>
+            )}
+            <span className="chip" style={notifPerm === 'denied' ? { color: 'var(--danger)' } : {}}>
+              {notifPerm === 'granted' ? '✓ الإشعارات مسموحة'
+                : notifPerm === 'denied' ? '✗ الإشعارات محظورة — فعّلها من إعدادات المتصفح'
+                : notifPerm === 'unsupported' ? 'المتصفح لا يدعم الإشعارات'
+                : 'الإشعارات: غير مفعّلة'}
+            </span>
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 10, lineHeight: 1.9 }}>
             عند دخول وقت كل صلاة يُشغَّل الأذان المختار تلقائيًا مع إشعار في الجهاز.
+            <b style={{ color: 'var(--text)' }}> اترك التاب مفتوحًا أو ثبّت التطبيق</b> حتى يصل الأذان في وقتها،
+            وإذا منع المتصفح التشغيل التلقائي تظهر نافذة كبيرة بزر «تشغيل الأذان».
           </div>
         </div>
 

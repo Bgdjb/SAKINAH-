@@ -112,6 +112,7 @@ function AdhanEngine() {
         const key = 'sakinah-adhan-fired'
         const fired = JSON.parse(localStorage.getItem(key) || '{}')
         const today = new Date().toDateString()
+        for (const k of Object.keys(fired)) if (k !== today) delete fired[k] // تنظيف الأيام القديمة
         const due = checkAdhanTrigger(prayer.times, new Date(), 120)
         for (const p of due) {
           if ((fired[today] || []).includes(p.key)) continue
@@ -141,7 +142,9 @@ function AdhanEngine() {
     }
     check()
     const id = setInterval(check, 30000)
-    return () => clearInterval(id)
+    const onVis = () => { if (!document.hidden) check() }
+    document.addEventListener('visibilitychange', onVis)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVis) }
   }, [prayer.times, settings.autoAdhan, settings.adhanId])
 
   // بث أذان المسجد النبوي (يوتيوب) مع رجوع للأذان المحلي عند التعذّر
@@ -178,14 +181,25 @@ function AdhanEngine() {
   }, [active])
 
   if (pending) {
+    // المتصفح منع التشغيل التلقائي → نافذة كبيرة بزر واحد تفتح الأذان فورًا
     return (
-      <div className="toast" style={{ bottom: 150, cursor: 'pointer', maxWidth: '90vw' }}
-        onClick={() => {
-          const p = pending; setPending(null)
-          const fb = settings.adhanId === 'madinah-nabawi-qusas' ? 'makkah-haram' : undefined
-          playLocal(p, fb, fb ? 'شُغَّل الأذان المحلي البديل (الحرم المكي)' : '')
-        }}>
-        ⏰ حان وقت صلاة {pending.ar} — اضغط لتشغيل الأذان
+      <div className="adhan-overlay" style={{ zIndex: 130 }}>
+        <div className="adhan-overlay-card" style={{ cursor: 'pointer' }}
+          onClick={() => {
+            const p = pending; setPending(null)
+            try { Notification.requestPermission().catch(() => {}) } catch {}
+            const fb = settings.adhanId === 'madinah-nabawi-qusas' ? 'makkah-haram' : undefined
+            playLocal(p, fb, fb ? 'شُغَّل الأذان المحلي البديل (الحرم المكي)' : '')
+          }}>
+          <div style={{ fontSize: 44, textAlign: 'center' }}>🕌</div>
+          <b style={{ fontSize: 17 }}>حان الآن وقت صلاة {pending.ar}</b>
+          <span style={{ fontSize: 13.5, color: 'var(--muted)', textAlign: 'center', lineHeight: 1.9 }}>
+            المُتصفح منع التشغيل التلقائي — اضغط في أي مكان لتشغيل الأذان الآن
+          </span>
+          <button className="btn btn-gold" style={{ marginTop: 4, fontSize: 15, padding: '11px 26px' }}>
+            🔊 تشغيل الأذان
+          </button>
+        </div>
       </div>
     )
   }

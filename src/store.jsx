@@ -36,6 +36,8 @@ export function StoreProvider({ children }) {
         const parsed = { ...defaults, ...JSON.parse(raw) }
         // ترقية: الأذان الافتراضي القديم → أذان المسجد النبوي (قصاص) عند النشر
         if (parsed.adhanId === 'makkah-haram') parsed.adhanId = defaults.adhanId
+        // ترقية: إزالة طرق حساب شيعية (الجعفري/طهران) → الهيئة المصرية
+        if (parsed.method === 0 || parsed.method === 6) parsed.method = 5
         if (!Array.isArray(parsed.favorites)) parsed.favorites = []
         return parsed
       }

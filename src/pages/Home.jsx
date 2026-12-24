@@ -30,7 +30,7 @@ const SECTIONS = [
     title: 'المعرفة والتوثيق', tiles: [
       { to: '/names', icon: 'crown', label: 'أسماء الله الحسنى', desc: '٩٩ اسمًا مع معانيها', cls: 'green' },
       { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث', desc: 'أحاديث صحيحة مخرّجة', cls: '' },
-      { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح', desc: '11 كتب كاملة: البخاري ومسلم والسنن', cls: 'green' },
+      { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح', desc: '14 كتب كاملة: البخاري ومسلم والسنن', cls: 'green' },
       { to: '/fatwa', icon: 'fatwa', label: 'الفتاوى', desc: 'مختارات موثّقة بأرقامها', cls: '' },
       { to: '/assistant', icon: 'spark', label: 'اسأل سكينة', desc: 'بحث ذكي في المحتوى الموثّق', cls: 'green' },
     ],

@@ -198,6 +198,7 @@ async function resolve(question, store) {
       [/نسائي/, 'hadith-nasai'], [/أبو.?داود/, 'hadith-abudawud'], [/ابن.?ماجه/, 'hadith-ibnmajah'],
       [/أحمد|مسند/, 'hadith-ahmed'], [/رياض/, 'hadith-riyad'], [/شمائل/, 'hadith-shamail'],
       [/نووي|الأربعون/, 'hadith-nawawi40'], [/قدس/, 'hadith-qudsi40'],
+      [/الأدب المفرد|الأدب/, 'hadith-aladab'], [/بلوغ/, 'hadith-bulugh'], [/مشكاة/, 'hadith-mishkat'],
     ]
     const named = order.find(([re]) => re.test(question))
     const key = norm(question.replace(/حديث|بخاري|مسلم|ترمذي|نسائي|أبو.?داود|ابن.?ماجه|أحمد|رياض|شمائل|الأربعون|نووي|قدس|عن|في|رواه/g, '').trim())

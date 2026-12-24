@@ -41,10 +41,16 @@ export async function mountYT(container, videoId, { onEnd, onError } = {}) {
         },
       })
     } catch (e) { rej(e); return }
-    // مهلة: إن لم يبدأ التشغيل خلال12 ثانية (تحميل بطيء/محظور) → خطأ
+    // مهلة: إن لم يبدأ التشغيل فعليًا خلال14 ثانية (منع التشغيل التلقائي/تحميل بطيء) → خطأ
+    // ويُرجع للأذان المحلي حتى لا يصمت وقت الأذان
     const guard = setTimeout(() => {
-      if (!destroyed) { try { const st = player.getPlayerState?.(); if (!st || st === -1) { onError && onError() } } catch {} }
-    }, 12000)
+      if (destroyed) return
+      try {
+        const st = player.getPlayerState?.()
+        const t = player.getCurrentTime?.() || 0
+        if (st !== 1 || t < 0.5) { onError && onError() }
+      } catch { onError && onError() }
+    }, 14000)
     res({
       destroy() {
         destroyed = true

@@ -10,7 +10,8 @@ export function PrayerProvider({ children }) {
   const { settings } = useStore()
   const [state, setState] = useState(() => {
     try {
-      const raw = sessionStorage.getItem(CACHE_KEY)
+      // localStorage: تبقى المواقيت اليومية حتى لو أُغلق التاب وأُعيد فتحه (أو بدون إنترنت)
+      const raw = localStorage.getItem(CACHE_KEY)
       if (raw) {
         const c = JSON.parse(raw)
         if (c.date === new Date().toDateString() && c.city === settings.city && c.method === settings.method) {
@@ -35,7 +36,7 @@ export function PrayerProvider({ children }) {
       }
       setState({ ...payload, loading: false, error: null })
       try {
-        sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
           date: new Date().toDateString(), city: settings.city, method: settings.method, payload,
         }))
       } catch {}

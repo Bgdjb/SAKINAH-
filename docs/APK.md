@@ -25,8 +25,9 @@ npx @bubblewrap/cli doctor
 ## 2) بناء الـAPK (أمر واحد)
 
 ```bash
-bash scripts/make-apk.sh
+bash scripts/make-apk.sh        # ماك/لينكس
 ```
+ويندوز: انقر نقراً مزدوجًا على **`scripts\make-apk.bat`** (نفس الخطوات تلقائيًا).
 
 - أول مرة: سيسألك عن تفاصيل التطبيق (معروضة جاهزة من ملف الـmanifest) — اضغط Enter
   على القيم المقترحة، ويُولَّد مفتاح توقيع `keystore` (احتفظ به: به تُحدَّث نسخك القادمة).

@@ -10,13 +10,11 @@ const PRAYERS = [
 const REAL_PRAYERS = PRAYERS.filter((p) => p.key !== 'Sunrise')
 
 export const METHODS = [
-  { id: 0, name: 'الجعفري (الشيعة)' },
   { id: 1, name: 'جامعة العلوم الإسلامية — كراتشي' },
   { id: 2, name: 'الجمعية الإسلامية بأمريكا الشمالية' },
   { id: 3, name: 'رابطة العالم الإسلامي' },
   { id: 4, name: 'جامعة أم القرى — مكة المكرمة' },
   { id: 5, name: 'الهيئة المصرية العامة للمساحة' },
-  { id: 6, name: 'معهد الجيوفيزياء — طهران' },
   { id: 7, name: 'منطقة الخليج' },
   { id: 8, name: 'الكويت' },
   { id: 9, name: 'قطر' },
@@ -50,12 +48,13 @@ function cachedGet(url, tag) {
   return fetch(url)
     .then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json() })
     .then((j) => {
-      try { sessionStorage.setItem(ckey, JSON.stringify(j)) } catch {}
+      try { localStorage.setItem(ckey, JSON.stringify(j)) } catch {}
       return j
     })
     .catch((e) => {
       try {
-        const raw = sessionStorage.getItem(ckey)
+        // آخر نسخة محفوظة على الجهاز — تعمل عند غياب الإنترنت في نفس اليوم
+        const raw = localStorage.getItem(ckey)
         if (raw) return JSON.parse(raw)
       } catch {}
       throw e

@@ -12,7 +12,8 @@ const DATA_FILES = [
   'hadith-bukhari.json', 'hadith-muslim.json', 'hadith-nawawi40.json',
   'hadith-qudsi40.json', 'hadith-riyad.json', 'hadith-shamail.json',
   'hadith-abudawud.json', 'hadith-ahmed.json', 'hadith-ibnmajah.json',
-  'hadith-nasai.json', 'hadith-tirmidhi.json',
+  'hadith-nasai.json', 'hadith-tirmidhi.json', 'hadith-aladab.json',
+  'hadith-bulugh.json', 'hadith-mishkat.json',
 ]
 
 const GROUPS = [
@@ -22,7 +23,7 @@ const GROUPS = [
       {
         id: 'offline-pack', offline: true,
         name: 'تنزيل حزمة سكينة الكاملة',
-        desc: 'التطبيق نفسه + المصحف والتفسير + 11 كتابًا من الحديث + الأذكار والأدعية + الأذانات الصوتية — يُحفظ في المتصفح مرة واحدة، وبعدها يعمل كل شيء بدون إنترنت.',
+        desc: 'التطبيق نفسه + المصحف والتفسير + 14 كتابًا من الحديث + الأذكار والأدعية + الأذانات الصوتية — يُحفظ في المتصفح مرة واحدة، وبعدها يعمل كل شيء بدون إنترنت.',
       },
     ],
   },
@@ -59,6 +60,9 @@ const GROUPS = [
       { id: 'hadith-nasai', name: 'سنن النسائي', desc: '5768 حديثًا — كبير الحجم', file: 'hadith-nasai.json', big: true },
       { id: 'hadith-ibnmajah', name: 'سنن ابن ماجه', desc: '4345 حديثًا — كبير الحجم', file: 'hadith-ibnmajah.json', big: true },
       { id: 'hadith-ahmed', name: 'مسند الإمام أحمد', desc: '1374 حديثًا مختارات من المسند', file: 'hadith-ahmed.json', big: true },
+      { id: 'hadith-aladab', name: 'الأدب المفرد', desc: '1326 حديثًا للإمام البخاري', file: 'hadith-aladab.json', big: true },
+      { id: 'hadith-bulugh', name: 'بلوغ المرام', desc: '1767 حديثًا في الأحكام', file: 'hadith-bulugh.json', big: true },
+      { id: 'hadith-mishkat', name: 'مشكاة المصابيح', desc: '4428 حديثًا', file: 'hadith-mishkat.json', big: true },
       { id: 'fatwas', name: 'الفتاوى الموثقة', desc: '96 فتوى بأرقامها ومراجعها', file: 'fatwas.json' },
       { id: 'asma', name: 'أسماء الله الحسنى', desc: '99 اسمًا مع معانيها', file: 'asma.json' },
       { id: 'virtues', name: 'الفضائل والأحاديث', desc: '29 بطاقة موثقة بمصادرها', file: 'virtues.json' },
@@ -142,7 +146,7 @@ function OfflinePack({ onMsg }) {
         <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 3, lineHeight: 1.7 }}>
           {state === 'busy'
             ? `جارٍ الحفظ… ${prog.done} من ${prog.total} ملفًا (${pct}%)`
-            : 'التطبيق + القرآن والتفسير + 11 كتابًا من الحديث + الأذكار والأدعية + الأذانات — لكل شيء بدون إنترنت.'}
+            : 'التطبيق + القرآن والتفسير + 14 كتابًا من الحديث + الأذكار والأدعية + الأذانات — لكل شيء بدون إنترنت.'}
         </div>
         {state === 'busy' && (
           <div style={{ height: 6, background: 'color-mix(in srgb, var(--green) 18%, transparent)', borderRadius: 4, marginTop: 7, overflow: 'hidden' }}>

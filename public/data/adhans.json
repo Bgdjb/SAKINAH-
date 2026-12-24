@@ -349,14 +349,6 @@
   "famous": false
  },
  {
-  "id": "murtada",
-  "title": "أذان الشيخ أحمد علي مرتضى",
-  "muezzin": "الشيخ أحمد علي مرتضى",
-  "place": "القاهرة — مصر",
-  "file": "murtada.mp3",
-  "famous": false
- },
- {
   "id": "maldives",
   "title": "أذان جزر المالديف",
   "muezzin": "من مُؤذني المالديف",
