@@ -11,7 +11,8 @@ const DATA = [
   'hadith-bukhari.json', 'hadith-muslim.json', 'hadith-nawawi40.json',
   'hadith-qudsi40.json', 'hadith-riyad.json', 'hadith-shamail.json',
   'hadith-abudawud.json', 'hadith-ahmed.json', 'hadith-ibnmajah.json',
-  'hadith-nasai.json', 'hadith-tirmidhi.json',
+  'hadith-nasai.json', 'hadith-tirmidhi.json', 'hadith-aladab.json',
+  'hadith-bulugh.json', 'hadith-mishkat.json',
 ]
 
 async function precache() {
