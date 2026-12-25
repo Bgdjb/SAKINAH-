@@ -63,7 +63,7 @@ export default function Quran() {
   useEffect(() => {
     const sync = () => setIsFullscreen(Boolean(document.fullscreenElement))
     const exitFromBack = () => {
-      if (document.fullscreenElement) document.exitFullscreen?.().catch?.(() => {})
+      if (document.fullscreenElement) { try { document.exitFullscreen?.() } catch {} }
       setIsFullscreen(false)
     }
     document.addEventListener('fullscreenchange', sync)
