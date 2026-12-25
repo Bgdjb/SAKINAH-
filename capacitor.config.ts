@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'com.sakinah.app',
-  appName: 'SAKINAH | سكينة',
+  appName: 'SAKINAH',
   webDir: 'dist',
   android: {
     allowMixedContent: false,
