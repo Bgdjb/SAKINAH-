@@ -3,7 +3,7 @@
    - التنقل: network-first (أعلى إصدار دائمًا) مع رجوع للنسخة المخزّنة بدون نت
    - الباقي: cache-first + إعادة تحقق بالخلفية (الصوت والصور والبيانات)
    لا نستخدم skipWaiting حتى لا يُقفل تحديث جديد أثناء استخدام التطبيق. */
-const VERSION = 'sakinah-offline-v1'
+const VERSION = 'sakinah-offline-v2'
 const DATA = [
   'quran.json', 'chapters.json', 'parts.json', 'tafsir.json', 'reciters.json',
   'adhans.json', 'azkar.json', 'duas.json', 'tasbih.json', 'sunnah.json', 'fatwas.json',
