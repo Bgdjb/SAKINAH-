@@ -28,7 +28,8 @@
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
     "@capacitor/geolocation": "^7.1.5",
-    "@capacitor/app": "^7.1.0"
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/local-notifications": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
