@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
-import { Routes, Route, NavLink, useLocation } from 'react-router-dom'
+import { App as CapacitorApp } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
+import { Routes, Route, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { StoreProvider, useStore } from './store.jsx'
 import { PrayerProvider, usePrayer } from './prayer-context.jsx'
 import { PlayerProvider, usePlayer } from './player.jsx'
@@ -299,6 +301,9 @@ function MoreSheet({ open, onClose }) {
 function Shell() {
   const { settings } = useStore()
   const loc = useLocation()
+  const navigate = useNavigate()
+  const routeStack = useRef([])
+  const lastPath = useRef(loc.pathname)
 
   /* تدفئة مسبق: نحمّل الملفات الصغيرة في الخلفية بعد الجاهزية حتى
      تفتح الصفحات فورًا بدون شاشة تحميل (وبعد أول زيارة تأتي من الكاش). */
@@ -316,7 +321,28 @@ function Shell() {
     }
   }, [])
   const [more, setMore] = useState(false)
-  useEffect(() => { setMore(false); window.scrollTo(0, 0) }, [loc.pathname])
+  useEffect(() => {
+    if (lastPath.current !== loc.pathname) {
+      routeStack.current.push(lastPath.current)
+      lastPath.current = loc.pathname
+    }
+    setMore(false)
+    window.scrollTo(0, 0)
+  }, [loc.pathname])
+
+  // Android hardware back button: close the current sheet or return one route at a time.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    let listener
+    let alive = true
+    CapacitorApp.addListener('backButton', () => {
+      if (more) { setMore(false); return }
+      const previous = routeStack.current.pop()
+      if (previous) navigate(previous)
+      else if (loc.pathname !== '/') navigate('/')
+    }).then((handle) => { if (alive) listener = handle; else handle.remove() }).catch(() => {})
+    return () => { alive = false; listener?.remove() }
+  }, [loc.pathname, more, navigate])
 
   // ألوان مخصصة بالكامل (RGB) — تُطبَّق على كل التطبيق فورًا
   useEffect(() => {
@@ -329,6 +355,14 @@ function Shell() {
         else { const k = -t; r = Math.round(r + (255 - r) * k); g = Math.round(g + (255 - g) * k); b = Math.round(b + (255 - b) * k) }
         return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)
       } catch { return null }
+    }
+    root.setAttribute('data-wallpaper', settings.wallpaper || 'ornate')
+    if (settings.backgroundCustom && /^#[0-9a-fA-F]{6}$/.test(settings.backgroundCustom)) {
+      root.style.setProperty('--bg', settings.backgroundCustom)
+      root.style.setProperty('--bg-2', settings.backgroundCustom)
+    } else {
+      root.style.removeProperty('--bg')
+      root.style.removeProperty('--bg-2')
     }
     if (settings.accentCustom && /^#[0-9a-fA-F]{6}$/.test(settings.accentCustom)) {
       root.style.setProperty('--green', settings.accentCustom)
@@ -344,7 +378,7 @@ function Shell() {
     } else {
       root.style.removeProperty('--gold'); root.style.removeProperty('--gold-2')
     }
-  }, [settings.accentCustom, settings.goldCustom])
+  }, [settings.accentCustom, settings.goldCustom, settings.backgroundCustom, settings.wallpaper])
 
   if (!settings.onboarded) {
     return <Welcome />
