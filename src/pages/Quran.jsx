@@ -402,6 +402,7 @@ export default function Quran() {
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, fontWeight: 700 }}>
             تكرار الآية
             <select className="input" value={player.repeatCount} onChange={(e) => player.setRepeatCount(Number(e.target.value))}
+              disabled={!player.reciter?.islamic} title={!player.reciter?.islamic ? 'اختر قارئًا يدعم تشغيل الآيات منفردة' : 'عدد مرات تكرار الآية'}
               style={{ width: 135, padding: '8px 10px' }}>
               {[1, 2, 3, 5, 10, 20, 50].map((n) => <option key={n} value={n}>{n === 1 ? 'مرة واحدة' : n + ' مرات'}</option>)}
             </select>
