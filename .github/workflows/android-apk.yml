@@ -68,7 +68,7 @@ jobs:
               raise SystemExit('defaultConfig block not found')
           block = s[start:end]
           block, n1 = re.subn(r'versionCode\s+\d+', f'versionCode {code}', block, count=1)
-          block, n2 = re.subn(r'versionName\\s+["\'][^"\']+["\']', f'versionName "{version}"', block, count=1)
+          block, n2 = re.subn(r'versionName\s+["\'][^"\']+["\']', f'versionName "{version}"', block, count=1)
           if n1 != 1 or n2 != 1:
               raise SystemExit('Could not update Android versionCode/versionName')
           p.write_text(s[:start] + block + s[end:])
