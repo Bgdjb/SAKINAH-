@@ -115,25 +115,29 @@ function AdhanEngine() {
         const results = await Promise.allSettled([query(currentMonth), query(nextMonth)])
         if (cancelled) return
         const notices = []
+        const addDay = (period, day, times) => {
+          for (let i = 0; i < REAL_PRAYERS.length; i++) {
+            const prayerItem = REAL_PRAYERS[i]
+            const [hour, minute] = String(times[prayerItem.key]).split(':').map(Number)
+            if (!Number.isFinite(hour) || !Number.isFinite(minute)) continue
+            const at = new Date(period.year, period.month - 1, day, hour, minute, 0, 0)
+            if (at <= now) continue
+            const id = 400000 + period.month * 1000 + day * 10 + i
+            notices.push({
+              id, title: `حان وقت صلاة ${prayerItem.ar}`,
+              body: 'SAKINAH — تذكير بموعد الصلاة',
+              schedule: { at, allowWhileIdle: true },
+              sound: 'adhan.mp3',
+            })
+          }
+        }
         for (let m = 0; m < results.length; m++) {
           if (results[m].status !== 'fulfilled') continue
           const period = m === 0 ? currentMonth : nextMonth
-          for (const day of results[m].value) {
-            for (let i = 0; i < REAL_PRAYERS.length; i++) {
-              const prayerItem = REAL_PRAYERS[i]
-              const [hour, minute] = String(day.times[prayerItem.key]).split(':').map(Number)
-              const at = new Date(period.year, period.month - 1, day.day, hour, minute, 0, 0)
-              if (at <= now) continue
-              const id = 400000 + period.month * 1000 + day.day * 10 + i
-              notices.push({
-                id, title: `حان وقت صلاة ${prayerItem.ar}`,
-                body: 'SAKINAH — تذكير بموعد الصلاة',
-                schedule: { at, allowWhileIdle: true },
-                sound: 'adhan.mp3',
-              })
-            }
-          }
+          for (const day of results[m].value) addDay(period, day.day, day.times)
         }
+        // Offline fallback: at least schedule the remaining prayers for today from the cached daily timings.
+        if (results.every((x) => x.status !== 'fulfilled')) addDay(currentMonth, now.getDate(), prayer.times)
         if (!cancelled && notices.length) await LocalNotifications.schedule({ notifications: notices })
       } catch (error) {
         // Prayer reminders remain best-effort if Android notification or exact-alarm permission is disabled.
