@@ -31,9 +31,9 @@ export default function Quran() {
   const pageAudio = useRef(null)
   const flipTo = useCallback((next) => {
     const value = Math.max(1, Math.min(604, Number(next) || 1))
-    setPage((current) => {
-      if (current === value) return current
-      if (settings.mushafPageSound !== false) {
+    if (page === value) return
+    setPage(value)
+    if (settings.mushafPageSound !== false) {
         try {
           const AC = window.AudioContext || window.webkitAudioContext
           if (AC) {
@@ -56,9 +56,7 @@ export default function Quran() {
           }
         } catch {}
       }
-      return value
-    })
-  }, [settings.mushafPageSound])
+  }, [settings.mushafPageSound, page])
   useEffect(() => {
     const sync = () => setIsFullscreen(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange', sync)
