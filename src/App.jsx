@@ -344,6 +344,7 @@ function Shell() {
     let alive = true
     CapacitorApp.addListener('backButton', () => {
       if (document.querySelector('.choice-back')) { window.dispatchEvent(new Event('sakinah-back')); return }
+      if (document.querySelector('.mushaf.app-fullscreen')) { window.dispatchEvent(new Event('sakinah-exit-fullscreen')); return }
       if (more) { setMore(false); return }
       const previous = routeStack.current.pop()
       if (previous) navigate(previous)
