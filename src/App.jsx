@@ -387,6 +387,8 @@ function Shell() {
     }
   }, [])
   const [more, setMore] = useState(false)
+  const [bootLoading, setBootLoading] = useState(true)
+  useEffect(() => { const timer = setTimeout(() => setBootLoading(false), 1250); return () => clearTimeout(timer) }, [])
   useEffect(() => {
     if (lastPath.current !== loc.pathname) {
       routeStack.current.push(lastPath.current)
@@ -456,7 +458,7 @@ function Shell() {
     <div className="shell">
       <aside className="side">
         <div className="brand">
-          <img className="brand-logo" src={BASE_URL + 'icon.png'} alt="SAKINAH" style={{ objectFit: 'cover' }} />
+          <img className="brand-logo" src={BASE_URL + 'icon.svg'} alt="SAKINAH" style={{ objectFit: 'cover' }} />
           <div>
             <div className="brand-name h-ornate">SAKINAH</div>
             <div className="brand-sub">Your Islamic Companion</div>
@@ -521,6 +523,7 @@ function Shell() {
       </nav>
 
       <MoreSheet open={more} onClose={() => setMore(false)} />
+      {bootLoading && <div className="sakinah-splash" aria-label="SAKINAH"><div className="splash-orbit"><img src={BASE_URL + 'icon.svg'} alt="" /></div><div className="splash-word">SAKINAH</div><div className="splash-sub">رفيقك إلى الطمأنينة</div><div className="splash-track"><span /></div></div>}
       <PlayerBar />
       <AdhanEngine />
     </div>
