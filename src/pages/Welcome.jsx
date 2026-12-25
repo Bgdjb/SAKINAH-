@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useStore } from '../store.jsx'
 import { getCoords, reverseGeocode } from '../lib/geo.js'
 import Icon from '../components/Icon.jsx'
+import { BASE_URL } from '../lib/data.js'
 
 export default function Welcome() {
   const { set } = useStore()
@@ -18,11 +19,15 @@ export default function Welcome() {
     try {
       const { lat, lon } = await getCoords()
       setCoords({ lat, lon })
-      const r = await reverseGeocode(lat, lon)
-      setCity(r.city || '')
-      setCountry(r.country || '')
-    } catch {
-      setErr('تعذّر تحديد الموقع — يمكنك إدخال مدينتك يدويًا')
+      let place = null
+      try { place = await reverseGeocode(lat, lon) } catch {}
+      setCity(place?.city || 'موقعي الحالي')
+      setCountry(place?.country || 'مصر')
+    } catch (error) {
+      const detail = String(error?.message || '')
+      setErr(detail.includes('location-permission-denied') ? 'اسمح لتطبيق SAKINAH باستخدام الموقع من إعدادات أندرويد.'
+        : detail.includes('location-services-disabled') ? 'شغّل خدمة الموقع أو GPS من إعدادات الهاتف.'
+        : 'تعذّر قراءة GPS — يمكنك إدخال مدينتك يدويًا.')
     } finally {
       setBusy(false)
     }
@@ -43,14 +48,12 @@ export default function Welcome() {
     <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 20 }}>
       <div style={{ maxWidth: 460, width: '100%' }}>
         <div className="hero" style={{ textAlign: 'center', padding: '34px 24px' }}>
-          <div style={{
-            width: 84, height: 84, margin: '0 auto 16px', borderRadius: 26,
-            background: 'linear-gradient(140deg, var(--gold-2), var(--gold) 45%, var(--green-2))',
-            display: 'grid', placeItems: 'center', fontSize: 40, fontWeight: 800, color: '#1a1305',
+          <img src={BASE_URL + 'icon.png'} alt="SAKINAH" style={{
+            width: 92, height: 92, margin: '0 auto 16px', borderRadius: 24, objectFit: 'cover',
             boxShadow: '0 12px 34px color-mix(in srgb, var(--gold) 40%, transparent)',
-          }}>س</div>
-          <h1 className="h-ornate" style={{ fontSize: 38, fontWeight: 800, margin: '0 0 4px' }}>سَكِينَة</h1>
-          <div style={{ letterSpacing: 8, color: 'var(--muted)', fontSize: 13, fontWeight: 700, marginBottom: 14 }}>S A K I N A H</div>
+          }} />
+          <h1 className="h-ornate" style={{ fontSize: 38, fontWeight: 800, margin: '0 0 4px' }}>SAKINAH</h1>
+          <div style={{ letterSpacing: 3, color: 'var(--muted)', fontSize: 11, fontWeight: 700, marginBottom: 14 }}>YOUR ISLAMIC COMPANION</div>
           <p style={{ color: 'var(--muted)', fontSize: 15, lineHeight: 2, margin: 0 }}>
             القرآن الكريم والتفسير و٤٠ قارئًا، والأذكار والأدعية بأسانيدها، والأذانات،
             ومواقيت الصلاة وأقرب المساجد والقبلة — كل شيء في مكان واحد.
