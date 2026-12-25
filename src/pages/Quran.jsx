@@ -341,6 +341,13 @@ export default function Quran() {
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
             ★ = تشغيل آية آية مع تحديد المُسموع
           </span>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, fontWeight: 700 }}>
+            تكرار الآية
+            <select className="input" value={player.repeatCount} onChange={(e) => player.setRepeatCount(Number(e.target.value))}
+              style={{ width: 135, padding: '8px 10px' }}>
+              {[1, 2, 3, 5, 10, 20, 50].map((n) => <option key={n} value={n}>{n === 1 ? 'مرة واحدة' : n + ' مرات'}</option>)}
+            </select>
+          </label>
         </div>
       )}
 
