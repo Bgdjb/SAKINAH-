@@ -21,8 +21,6 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    env:
-      HAS_RELEASE_SIGNING: ${{ secrets.SAKINAH_KEYSTORE_BASE64 != '' && secrets.SAKINAH_KEYSTORE_PASSWORD != '' && secrets.SAKINAH_KEY_ALIAS != '' && secrets.SAKINAH_KEY_PASSWORD != '' }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -125,8 +123,44 @@ jobs:
             convert public/icon.png -filter Lanczos -resize 68%x68% -gravity center -background none -extent ${foreground}x${foreground} "$target/ic_launcher_foreground.png"
           done
 
+      - name: Validate release signing configuration
+        id: validate-signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SAKINAH_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SAKINAH_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SAKINAH_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SAKINAH_KEY_PASSWORD }}
+        run: |
+          set +e
+          KEYSTORE="$RUNNER_TEMP/sakinah-release.jks"
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing is not configured; building a test APK."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE" 2>/dev/null
+          if [ $? -ne 0 ] || [ ! -s "$KEYSTORE" ]; then
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+            echo "Release keystore data is invalid; building a test APK."
+            exit 0
+          fi
+          keytool -list -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1
+          if [ $? -ne 0 ]; then
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+            echo "Release keystore password or alias is invalid; building a test APK."
+            exit 0
+          fi
+          keytool -certreq -alias "$KEY_ALIAS" -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -file "$RUNNER_TEMP/sakinah-check.csr" >/dev/null 2>&1
+          if [ $? -ne 0 ]; then
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+            echo "Release key password is invalid; building a test APK."
+            exit 0
+          fi
+          echo "valid=true" >> "$GITHUB_OUTPUT"
+          echo "Release signing configuration validated."
+
       - name: Build signed release APK
-        if: ${{ env.HAS_RELEASE_SIGNING == 'true' }}
+        if: ${{ steps.validate-signing.outputs.valid == 'true' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.SAKINAH_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.SAKINAH_KEYSTORE_PASSWORD }}
@@ -144,7 +178,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/SAKINAH.apk"
 
       - name: Build debug APK for testing when release signing is not configured
-        if: ${{ env.HAS_RELEASE_SIGNING != 'true' }}
+        if: ${{ steps.validate-signing.outputs.valid != 'true' }}
         run: |
           cd android
           chmod +x gradlew
@@ -158,7 +192,7 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Publish versioned GitHub release
-        if: ${{ env.HAS_RELEASE_SIGNING == 'true' }}
+        if: ${{ steps.validate-signing.outputs.valid == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app-version.outputs.version }}
