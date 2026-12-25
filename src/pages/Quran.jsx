@@ -15,6 +15,10 @@ const MUSHAF_STYLES = [
   { id: 'kufi2', name: 'الكوفي الحديث', font: "'Reem Kufi', sans-serif", pg: 'pg-green' },
   { id: 'naskh', name: 'الخط النسخ', font: "'Noto Naskh Arabic', serif", pg: 'pg-cream' },
   { id: 'ruqaa', name: 'الخط الديواني (رقعة)', font: "'Aref Ruqaa', serif", pg: 'pg-white' },
+  { id: 'royal', name: 'مصحف ملكي داكن', font: "'Amiri Quran', serif", pg: 'pg-navy' },
+  { id: 'rose', name: 'مصحف وردي هادئ', font: "'Noto Naskh Arabic', serif", pg: 'pg-rose' },
+  { id: 'midnight', name: 'مصحف ليلي فاخر', font: "'Scheherazade New', serif", pg: 'pg-black' },
+  { id: 'parchment', name: 'مصحف الرق القديم', font: "'Amiri Quran', serif", pg: 'pg-parchment' },
 ]
 
 export default function Quran() {
