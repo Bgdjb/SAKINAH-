@@ -49,7 +49,7 @@ export default function Mosques() {
       setList(l)
       if (l.length === 0) setErr(`لا توجد مساجد مسجلة ضمن ${fmtDist(r / 1000)} — جرّب مسافة أبعد`)
     } catch (e) {
-      setErr('تعذّر جلب المساجد الآن (خوادم OpenStreetMap) — تأكد من الاتصال وأعد المحاولة')
+      setErr('تعذّر جلب المساجد الآن. تأكد من اتصال الإنترنت والسماح للموقع، ثم أعد المحاولة.')
     } finally {
       setBusy(false)
     }
