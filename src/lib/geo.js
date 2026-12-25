@@ -1,3 +1,6 @@
+import { Capacitor } from '@capacitor/core'
+import { Geolocation } from '@capacitor/geolocation'
+
 // Geolocation, Qibla, nearest mosques (OpenStreetMap Overpass)
 
 export function haversine(lat1, lon1, lat2, lon2) {
@@ -23,30 +26,40 @@ export function qiblaBearing(lat, lon) {
 }
 
 export async function getCoords() {
-  // Native Android permission flow first; browser geolocation remains the PWA fallback.
-  try {
-    const { Geolocation } = await import('@capacitor/geolocation')
-    let permission = await Geolocation.checkPermissions()
-    if (permission.location !== 'granted' && permission.location !== 'limited') {
-      permission = await Geolocation.requestPermissions()
+  // Native Android GPS first: never fall back to the WebView's browser permission prompt.
+  if (Capacitor.isNativePlatform()) {
+    let permission
+    try {
+      permission = await Geolocation.checkPermissions()
+      if (permission.location !== 'granted') {
+        permission = await Geolocation.requestPermissions({ permissions: ['location'] })
+      }
+    } catch (error) {
+      throw new Error('location-permission-denied:' + (error?.message || 'permission'))
     }
-    if (permission.location !== 'granted' && permission.location !== 'limited') {
-      throw new Error('location-permission-denied')
+    if (permission.location !== 'granted') throw new Error('location-permission-denied')
+    try {
+      const pos = await Geolocation.getCurrentPosition({
+        enableHighAccuracy: true, timeout: 30000, maximumAge: 0,
+      })
+      return { lat: pos.coords.latitude, lon: pos.coords.longitude }
+    } catch (error) {
+      const message = String(error?.message || error || '').toLowerCase()
+      if (message.includes('disabled') || message.includes('provider')) throw new Error('location-services-disabled')
+      if (message.includes('timeout')) throw new Error('location-timeout')
+      throw new Error('native-location-error:' + (error?.message || 'unknown'))
     }
-    const pos = await Geolocation.getCurrentPosition({
-      enableHighAccuracy: true, timeout: 20000, maximumAge: 300000,
-    })
-    return { lat: pos.coords.latitude, lon: pos.coords.longitude }
-  } catch (pluginError) {
-    if (!navigator.geolocation) throw pluginError || new Error('no-geo')
-    return await new Promise((resolve, reject) => {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-        (err) => reject(err),
-        { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 },
-      )
-    })
   }
+
+  // PWA fallback only.
+  if (!navigator.geolocation) throw new Error('no-geo')
+  return await new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      (err) => reject(new Error(err.code === 1 ? 'location-permission-denied' : err.code === 3 ? 'location-timeout' : 'location-error')),
+      { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 },
+    )
+  })
 }
 
 export async function reverseGeocode(lat, lon) {
