@@ -21,6 +21,8 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      HAS_RELEASE_SIGNING: ${{ secrets.SAKINAH_KEYSTORE_BASE64 != '' }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -123,7 +125,7 @@ jobs:
           done
 
       - name: Build signed release APK
-        if: ${{ secrets.SAKINAH_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_RELEASE_SIGNING == 'true' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.SAKINAH_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.SAKINAH_KEYSTORE_PASSWORD }}
@@ -141,7 +143,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/SAKINAH.apk"
 
       - name: Build debug APK for testing when release signing is not configured
-        if: ${{ secrets.SAKINAH_KEYSTORE_BASE64 == '' }}
+        if: ${{ env.HAS_RELEASE_SIGNING != 'true' }}
         run: |
           cd android
           chmod +x gradlew
@@ -153,7 +155,7 @@ jobs:
         run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
 
       - name: Publish versioned GitHub release
-        if: ${{ secrets.SAKINAH_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_RELEASE_SIGNING == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app-version.outputs.version }}
