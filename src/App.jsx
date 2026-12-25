@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
+import { LocalNotifications } from '@capacitor/local-notifications'
 import { Routes, Route, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { StoreProvider, useStore } from './store.jsx'
 import { PrayerProvider, usePrayer } from './prayer-context.jsx'
 import { PlayerProvider, usePlayer } from './player.jsx'
 import Icon from './components/Icon.jsx'
-import { checkAdhanTrigger } from './lib/prayer.js'
+import { checkAdhanTrigger, fetchMonth, REAL_PRAYERS } from './lib/prayer.js'
 import { loadJSON, fmtTime, BASE_URL } from './lib/data.js'
 
 import Welcome from './pages/Welcome.jsx'
@@ -91,6 +92,56 @@ function AdhanEngine() {
   const audioRef = useRef(null)
   const ytRef = useRef(null)
   const adhansRef = useRef(null)
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    let cancelled = false
+    const syncNativeReminders = async () => {
+      try {
+        const pending = await LocalNotifications.getPending()
+        const old = (pending.notifications || []).filter((n) => n.id >= 410000 && n.id < 420000)
+        if (old.length) await LocalNotifications.cancel({ notifications: old.map((n) => ({ id: n.id })) })
+        if (!settings.autoAdhan || !prayer.times || Capacitor.isNativePlatform()) return
+        const permission = await LocalNotifications.checkPermissions()
+        if (permission.display !== 'granted') return
+        const now = new Date()
+        const currentMonth = { month: now.getMonth() + 1, year: now.getFullYear() }
+        const nextDate = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+        const nextMonth = { month: nextDate.getMonth() + 1, year: nextDate.getFullYear() }
+        const query = (x) => fetchMonth({
+          lat: settings.lat, lon: settings.lon, city: settings.city, country: settings.country,
+          month: x.month, year: x.year, method: settings.method, school: settings.school,
+        })
+        const results = await Promise.allSettled([query(currentMonth), query(nextMonth)])
+        if (cancelled) return
+        const notices = []
+        for (let m = 0; m < results.length; m++) {
+          if (results[m].status !== 'fulfilled') continue
+          const period = m === 0 ? currentMonth : nextMonth
+          for (const day of results[m].value) {
+            for (let i = 0; i < REAL_PRAYERS.length; i++) {
+              const prayerItem = REAL_PRAYERS[i]
+              const [hour, minute] = String(day.times[prayerItem.key]).split(':').map(Number)
+              const at = new Date(period.year, period.month - 1, day.day, hour, minute, 0, 0)
+              if (at <= now) continue
+              const id = 410000 + period.month * 1000 + day.day * 10 + i
+              notices.push({
+                id, title: `حان وقت صلاة ${prayerItem.ar}`,
+                body: 'SAKINAH — تذكير بموعد الصلاة',
+                schedule: { at, allowWhileIdle: true },
+                sound: 'adhan.mp3',
+              })
+            }
+          }
+        }
+        if (!cancelled && notices.length) await LocalNotifications.schedule({ notifications: notices })
+      } catch (error) {
+        // Prayer reminders remain best-effort if Android notification or exact-alarm permission is disabled.
+      }
+    }
+    syncNativeReminders()
+    return () => { cancelled = true }
+  }, [settings.autoAdhan, settings.lat, settings.lon, settings.city, settings.country, settings.method, settings.school, prayer.times])
 
   const close = () => {
     try { audioRef.current?.pause() } catch {}
