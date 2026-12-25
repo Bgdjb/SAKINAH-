@@ -204,29 +204,49 @@ function AdhanEngine() {
         const key = 'sakinah-adhan-fired'
         const fired = JSON.parse(localStorage.getItem(key) || '{}')
         const today = new Date().toDateString()
-        for (const k of Object.keys(fired)) if (k !== today) delete fired[k] // تنظيف الأيام القديمة
+        for (const k of Object.keys(fired)) if (k !== today) delete fired[k]
+        const shifted = { ...prayer.times }
+        for (const p of REAL_PRAYERS) {
+          const [h, m] = String(prayer.times[p.key]).split(':').map(Number)
+          const before = new Date(2000, 0, 1, h, m - 5, 0)
+          shifted[p.key] = before.getHours().toString().padStart(2, '0') + ':' + before.getMinutes().toString().padStart(2, '0')
+        }
+        const reminders = checkAdhanTrigger(shifted, new Date(), 45)
+        for (const p of reminders) {
+          const mark = 'before-' + p.key
+          if ((fired[today] || []).includes(mark)) continue
+          fired[today] = [...(fired[today] || []), mark]
+          try {
+            if ('Notification' in window && Notification.permission === 'granted') {
+              new Notification('اقترب موعد الصلاة', {
+                body: 'باقي خمس دقائق على صلاة ' + p.ar,
+                icon: BASE_URL + 'icon.png',
+              })
+            }
+          } catch {}
+        }
         const due = checkAdhanTrigger(prayer.times, new Date(), 300)
         for (const p of due) {
-          if ((fired[today] || []).includes(p.key)) continue
-          fired[today] = [...(fired[today] || []), p.key]
-          localStorage.setItem(key, JSON.stringify(fired))
+          const mark = 'at-' + p.key
+          if ((fired[today] || []).includes(mark)) continue
+          fired[today] = [...(fired[today] || []), mark]
           fire(p)
         }
+        localStorage.setItem(key, JSON.stringify(fired))
       } catch {}
     }
     const fire = async (p) => {
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(`حان الآن وقت صلاة ${p.ar}`, {
+          new Notification('حان الآن وقت صلاة ' + p.ar, {
             body: 'SAKINAH',
-            icon: `${BASE_URL}icon.png`,
+            icon: BASE_URL + 'icon.png',
           })
         }
       } catch {}
       try {
         if (!adhansRef.current) adhansRef.current = await loadJSON('adhans')
         const adhan = adhansRef.current.find((a) => a.id === settings.adhanId) || adhansRef.current[0]
-        // Scheduled adhan must use a local file; WebView/YouTube autoplay is blocked on many devices.
         playLocal(p, adhan?.fallback || adhan?.file || 'makkah-haram.mp3')
       } catch {
         playLocal(p)
@@ -236,12 +256,7 @@ function AdhanEngine() {
     const id = setInterval(check, 15000)
     const onVis = () => { if (!document.hidden) check() }
     document.addEventListener('visibilitychange', onVis)
-    let appListener
-    if (Capacitor.isNativePlatform()) {
-      CapacitorApp.addListener('appStateChange', ({ isActive }) => { if (isActive) check() })
-        .then((handle) => { appListener = handle }).catch(() => {})
-    }
-    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVis); appListener?.remove() }
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVis) }
   }, [prayer.times, settings.autoAdhan, settings.adhanId])
 
   // بث أذان المسجد النبوي (يوتيوب) مع رجوع للأذان المحلي عند التعذّر
