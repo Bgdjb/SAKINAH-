@@ -354,7 +354,7 @@ function Shell() {
     <div className="shell">
       <aside className="side">
         <div className="brand">
-          <div className="brand-logo">S</div>
+          <img className="brand-logo" src={BASE_URL + 'icon.png'} alt="SAKINAH" style={{ objectFit: 'cover' }} />
           <div>
             <div className="brand-name h-ornate">Sakinah</div>
             <div className="brand-sub">Your Islamic Companion</div>
