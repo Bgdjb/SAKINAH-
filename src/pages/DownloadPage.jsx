@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { BASE_URL } from '../lib/data.js'
 import Icon from '../components/Icon.jsx'
-import AdSlot from '../components/AdSlot.jsx'
 
 /* مركز التحميل — حفظ محتوى سكينة الموثّق على الجهاز لقراءته بدون إنترنت. */
 
@@ -104,31 +103,48 @@ function OfflinePack({ onMsg }) {
     if (!('caches' in window)) { onMsg('متصفحك لا يدعم التخزين المحلي — جرّب Chrome أو Edge'); return }
     setState('busy')
     try {
-      const cache = await caches.open('sakinah-offline-v1')
+      const cache = await caches.open('sakinah-offline-v3')
       const urls = [
         BASE_URL, `${BASE_URL}index.html`, `${BASE_URL}manifest.webmanifest`, `${BASE_URL}icon.png`,
         ...DATA_FILES.map((f) => `${BASE_URL}data/${f}`),
       ]
-      // ملفات الأذان الصوتية من الفهرس
+      const failures = []
       try {
-        const adhans = await (await fetch(`${BASE_URL}data/adhans.json`)).json()
+        const response = await fetch(`${BASE_URL}data/adhans.json`)
+        if (!response.ok) throw new Error('adhans index unavailable')
+        const adhans = await response.json()
         for (const a of adhans) if (a.file) urls.push(`${BASE_URL}audio/adhan/${a.file}`)
-      } catch {}
-      setProg({ done: 0, total: urls.length })
+      } catch { failures.push('فهرس الأذانات') }
+      try {
+        const response = await fetch(`${BASE_URL}index.html`)
+        if (!response.ok) throw new Error('app shell unavailable')
+        const html = await response.text()
+        for (const m of html.matchAll(/(?:src|href)=[\"']([^\"']+\.(?:js|css))[^\"']*[\"']/g)) {
+          const asset = new URL(m[1], window.location.href).href
+          if (asset.startsWith(window.location.origin)) urls.push(asset)
+        }
+      } catch { failures.push('ملفات تشغيل التطبيق') }
+      const uniqueUrls = [...new Set(urls)]
+      setProg({ done: 0, total: uniqueUrls.length })
       let done = 0
-      for (const u of urls) {
+      for (const u of uniqueUrls) {
         try {
-          const hit = await cache.match(u)
-          if (!hit) {
+          if (!(await cache.match(u))) {
             const res = await fetch(u)
-            if (res && res.ok) await cache.put(u, res.clone())
+            if (!res.ok) throw new Error(`HTTP ${res.status}`)
+            await cache.put(u, res.clone())
           }
-        } catch {}
+        } catch { failures.push(u.split('/').pop() || u) }
         done += 1
-        setProg({ done, total: urls.length })
+        setProg({ done, total: uniqueUrls.length })
       }
-      setState('done')
-      onMsg('✓ اكتملت الحزمة — افتح التطبيق بدون إنترنت وسيعمل كل شيء: المصحف والتفسير والأحاديث والأذكار والأدعية والأذانات')
+      if (failures.length) {
+        setState('err')
+        onMsg(`اكتمل حفظ ${uniqueUrls.length - failures.length} من ${uniqueUrls.length} عنصرًا. تعذّر حفظ ${failures.length} عناصر؛ أعد المحاولة مع اتصال ثابت.`)
+      } else {
+        setState('done')
+        onMsg(`✓ اكتملت الحزمة بنجاح: ${uniqueUrls.length} عنصرًا محفوظًا على جهازك، بما فيها القرآن والأذكار والكتب والأذانات وملفات تشغيل التطبيق.`)
+      }
     } catch {
       setState('err')
       onMsg('تعذّر تجهيز الحزمة — تحقق من الاتصال وأعد المحاولة')
@@ -217,8 +233,7 @@ export default function DownloadPage() {
         <Icon name="download" /> مركز التحميل
       </h2>
       <div style={{ fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.9, marginBottom: 16 }}>
-        احفظ ملفات المحتوى الموثّق ({total} ملفًا) على جهازك، أو خزّن حزمة «العمل بدون إنترنت» ليعمل التطبيق كاملًا بلا شبكة.
-        <b style={{ color: 'var(--gold)' }}> تنبيه:</b> تحميل الملف يحفظه في مجلد التنزيلات، ولا يُغيّر نسخة التطبيق العاملة.
+        نزّل الحزمة الكاملة بضغطة واحدة لحفظ القرآن والتفسير والأذكار والكتب والأذانات وملفات تشغيل التطبيق داخل مساحة التطبيق، لتعمل دون إنترنت. ويمكنك تنزيل أي ملف منفردًا عند الحاجة.
       </div>
 
       {msg && <div className="toast" style={{ position: 'sticky', top: 8, zIndex: 5, marginBottom: 12 }}>{msg}</div>}
@@ -236,7 +251,6 @@ export default function DownloadPage() {
         </section>
       ))}
 
-      <AdSlot />
     </div>
   )
 }
