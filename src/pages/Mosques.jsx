@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { getCoords, findMosques, directionsLink, haversine, geocodeCity } from '../lib/geo.js'
+import { getCoords, findMosques, directionsLink, mapsLink, geocodeCity } from '../lib/geo.js'
 import { useStore } from '../store.jsx'
 import Icon from '../components/Icon.jsx'
 import { PageHead } from './Azkar.jsx'
@@ -97,16 +97,12 @@ export default function Mosques() {
             title="خريطة المساجد القريبة"
             width="100%" height="300" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
             style={{ border: 0, display: 'block', minHeight: 260 }}
-            src={`https://www.openstreetmap.org/export/embed.html?bbox=${(() => {
-              const d = Math.max(radius, 1200) / 111000
-              const lonD = d / Math.max(0.2, Math.cos((center.lat * Math.PI) / 180))
-              return [center.lon - lonD, center.lat - d, center.lon + lonD, center.lat + d].map((x) => x.toFixed(5)).join('%2C')
-            })()}&layer=mapnik&marker=${center.lat}%2C${center.lon}`}
+            src={`https://maps.google.com/maps?q=${center.lat}%2C${center.lon}&z=15&output=embed`}
           />
-          <a href={`https://www.openstreetmap.org/#map=15/${center.lat}/${center.lon}`} target="_blank" rel="noreferrer"
+          <a href={mapsLink(settings.city || 'المساجد القريبة', center.lat, center.lon)} target="_blank" rel="noreferrer"
             style={{ position: 'absolute', bottom: 8, insetInlineStart: 8, background: 'var(--surface)', border: '1px solid var(--border)',
               borderRadius: 8, padding: '5px 11px', fontSize: 12, fontWeight: 700, color: 'var(--text)', textDecoration: 'none' }}>
-            فتح الخريطة الكاملة ↗
+            فتح Google Maps ↗
           </a>
         </div>
       )}
@@ -178,8 +174,8 @@ export default function Mosques() {
                   <Icon name="navigation" size={15} /> الاتجاهات
                 </a>
                 <a className="btn btn-ghost" style={{ textDecoration: 'none', padding: '9px 11px' }}
-                  href={`https://www.openstreetmap.org/?mlat=${m.lat}&mlon=${m.lon}#map=19/${m.lat}/${m.lon}`}
-                  target="_blank" rel="noreferrer" title="عرض على الخريطة">
+                  href={mapsLink(m.name, m.lat, m.lon)}
+                  target="_blank" rel="noreferrer" title="فتح في Google Maps">
                   <Icon name="map" size={16} />
                 </a>
               </div>
