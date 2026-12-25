@@ -3,7 +3,7 @@
    - التنقل: network-first (أعلى إصدار دائمًا) مع رجوع للنسخة المخزّنة بدون نت
    - الباقي: cache-first + إعادة تحقق بالخلفية (الصوت والصور والبيانات)
    لا نستخدم skipWaiting حتى لا يُقفل تحديث جديد أثناء استخدام التطبيق. */
-const VERSION = 'sakinah-offline-v2'
+const VERSION = 'sakinah-offline-v3'
 const DATA = [
   'quran.json', 'chapters.json', 'parts.json', 'tafsir.json', 'reciters.json',
   'adhans.json', 'azkar.json', 'duas.json', 'tasbih.json', 'sunnah.json', 'fatwas.json',
@@ -17,7 +17,7 @@ const DATA = [
 
 async function precache() {
   const cache = await caches.open(VERSION)
-  const urls = ['./', './index.html', './manifest.webmanifest', './icon.png']
+  const urls = ['./', './index.html', './manifest.webmanifest', './icon.png', './audio/adhan/makkah-haram.mp3', './audio/adhan/makkah-fajr.mp3']
     .concat(DATA.map((f) => './data/' + f))
   // حزم Vite المبنية (hashed) تُقرأ من وسم index.html
   try {
