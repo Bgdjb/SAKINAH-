@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useMemo } from 'react'
+import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom'
 import { getQuran, searchQuran, pageOfAyah, juzOfAyah, pageRange, globalId, loadJSON } from '../lib/data.js'
 import { useStore } from '../store.jsx'
@@ -25,6 +25,51 @@ export default function Quran() {
   const [view, setView] = useState('surah') // 'surah' | 'juz'
   const [readMode, setReadMode] = useState(pageRoute ? 'page' : 'surah') // 'surah' | 'page'
   const [page, setPage] = useState(1)          // وضع الصفحة (1..604)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const mushafRef = useRef(null)
+  const pageTouch = useRef(null)
+  const pageAudio = useRef(null)
+  const flipTo = useCallback((next) => {
+    const value = Math.max(1, Math.min(604, Number(next) || 1))
+    setPage((current) => {
+      if (current === value) return current
+      if (settings.mushafPageSound !== false) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext
+          if (AC) {
+            if (!pageAudio.current) pageAudio.current = new AC()
+            const ctx = pageAudio.current
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+            const length = Math.floor(ctx.sampleRate * 0.14)
+            const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
+            const channel = buffer.getChannelData(0)
+            for (let i = 0; i < length; i++) channel[i] = (Math.random() * 2 - 1) * (1 - i / length)
+            const source = ctx.createBufferSource()
+            const filter = ctx.createBiquadFilter()
+            const gain = ctx.createGain()
+            source.buffer = buffer
+            filter.type = 'bandpass'
+            filter.frequency.value = 1450
+            gain.gain.value = 0.045
+            source.connect(filter); filter.connect(gain); gain.connect(ctx.destination)
+            source.start()
+          }
+        } catch {}
+      }
+      return value
+    })
+  }, [settings.mushafPageSound])
+  useEffect(() => {
+    const sync = () => setIsFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
+  const toggleMushafFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await mushafRef.current?.requestFullscreen?.()
+    } catch {}
+  }
   const chaptersName = (id) => (data ? data.chapters[id - 1]?.name || `سورة ${id}` : '…')
   const [query, setQuery] = useState('')
   const [results, setResults] = useState(null)
@@ -274,7 +319,7 @@ export default function Quran() {
         </div>
       </div>
     )
-  }, [meta, ayas, s, data, readMode, page, pageAyas, player.highlight, player.isPlaying, openTafsir, tafsir, settings.bookmarks, settings.mushafStyle])
+  }, [meta, ayas, s, data, readMode, page, pageAyas, player.highlight, player.isPlaying, player.repeatCount, openTafsir, tafsir, settings.bookmarks, settings.mushafStyle, settings.mushafPageSound, flipTo, isFullscreen])
 
   return (
     <div>
