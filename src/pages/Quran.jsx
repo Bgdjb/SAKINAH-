@@ -4,6 +4,7 @@ import { getQuran, searchQuran, pageOfAyah, juzOfAyah, pageRange, globalId, load
 import { useStore } from '../store.jsx'
 import { usePlayer } from '../player.jsx'
 import Icon from '../components/Icon.jsx'
+import ChoiceMenu from '../components/ChoiceMenu.jsx'
 
 const MUSHAF_STYLES = [
   { id: 'madani', name: 'المصحف المدني (عثماني)', font: "'Amiri Quran', serif", pg: 'pg-cream' },
@@ -228,7 +229,7 @@ export default function Quran() {
                           <Icon name="bookmark" size={14} />
                         </button>
                       </span>
-                    </span>
+                    </span>{' '}
                     {openTafsir === key && tafsirPanel(key, r.s, data.chapters[r.s - 1].name, r.verse)}
                   </React.Fragment>
                 )
@@ -263,7 +264,10 @@ export default function Quran() {
     const bismillah = s !== 1 && s !== 9
     const gidOf = (a) => globalId(data.offsets, s, a)
     return (
-      <div className={'mushaf ' + st.pg} style={{ fontFamily: st.font }}>
+      <div ref={mushafRef} className={'mushaf ' + st.pg} style={{ fontFamily: st.font }}>
+        <div className="surah-fs-row" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+          <button className="btn" onClick={toggleMushafFullscreen}><Icon name={isFullscreen ? 'minimize' : 'maximize'} size={15} /> {isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}</button>
+        </div>
         <div className="surah-head">
           <div className="chip chip-gold" style={{ marginBottom: 8 }}>
             الجزء {juzOfAyah(data.parts, gidOf(1))} · الصفحة {pageOfAyah(data.parts, gidOf(1))}
@@ -300,7 +304,7 @@ export default function Quran() {
                       onClick={() => toggleBookmark(s, a.verse)}>
                       <Icon name="bookmark" size={14} />
                     </button>
-                  </span>
+                  </span>{' '}
                   {openTafsir === `${s}:${a.verse}` && (
                     <span style={{ display: 'block' }}>
                       <span className="tafsir-panel" style={{ display: 'block' }}>
@@ -372,10 +376,9 @@ export default function Quran() {
           <div style={{ flex: 1 }} />
           <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', display: 'flex', gap: 7, alignItems: 'center' }}>
             شكل المصحف
-            <select className="input" style={{ padding: '8px 10px', fontSize: 13, width: 210 }} value={settings.mushafStyle}
-              onChange={(e) => set({ mushafStyle: e.target.value })}>
-              {MUSHAF_STYLES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-            </select>
+            <div style={{ width: 210 }}><ChoiceMenu label="شكل المصحف" value={settings.mushafStyle}
+              onChange={(value) => set({ mushafStyle: value })}
+              options={MUSHAF_STYLES.map((x) => ({ value: x.id, label: x.name }))} /></div>
           </label>
         </div>
       )}
@@ -384,28 +387,19 @@ export default function Quran() {
       {tab === 'read' && player.reciters.length > 0 && (
         <div className="card" style={{ padding: 12, marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className="chip"><Icon name="mic" size={14} /> القارئ</span>
-          <select
-            className="input"
-            style={{ flex: 1, minWidth: 200, padding: '9px 12px' }}
-            value={settings.reciterId}
-            onChange={(e) => player.setReciter(Number(e.target.value))}
-          >
-            {player.reciters.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.nameAr}{r.note ? ` — ${r.note}` : ''} {r.islamic ? '★' : ''}
-              </option>
-            ))}
-          </select>
+          <div style={{ flex: 1, minWidth: 200 }}>
+            <ChoiceMenu label="اختيار القارئ" value={settings.reciterId}
+              onChange={(value) => player.setReciter(Number(value))}
+              options={player.reciters.map((r) => ({ value: r.id, label: r.nameAr + (r.note ? ` — ${r.note}` : '') + (r.islamic ? ' ★' : '') }))} />
+          </div>
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
             ★ = تشغيل آية آية مع تحديد المُسموع
           </span>
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, fontWeight: 700 }}>
             تكرار الآية
-            <select className="input" value={player.repeatCount} onChange={(e) => player.setRepeatCount(Number(e.target.value))}
-              disabled={!player.reciter?.islamic} title={!player.reciter?.islamic ? 'اختر قارئًا يدعم تشغيل الآيات منفردة' : 'عدد مرات تكرار الآية'}
-              style={{ width: 135, padding: '8px 10px' }}>
-              {[1, 2, 3, 5, 10, 20, 50].map((n) => <option key={n} value={n}>{n === 1 ? 'مرة واحدة' : n + ' مرات'}</option>)}
-            </select>
+            <div style={{ width: 145 }}><ChoiceMenu label="تكرار الآية" value={player.repeatCount}
+              disabled={!player.reciter?.islamic} onChange={(value) => player.setRepeatCount(Number(value))}
+              options={[1, 2, 3, 5, 10, 20, 50].map((n) => ({ value: n, label: n === 1 ? 'مرة واحدة' : n + ' مرات' }))} /></div>
           </label>
         </div>
       )}
