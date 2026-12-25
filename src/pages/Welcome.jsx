@@ -106,7 +106,7 @@ export default function Welcome() {
         )}
 
         <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--muted)', marginTop: 16 }}>
-          Sakinah · سكينة — كل المحتوى موثّق بالدليل
+          SAKINAH — كل المحتوى موثّق بالدليل
         </div>
       </div>
     </div>
