@@ -72,8 +72,10 @@ jobs:
           for perm in permissions:
               tag = f'<uses-permission android:name="{perm}" />'
               if perm not in s:
-                  s = s[:i+1] + '\\n    ' + tag + s[i+1:]
+                  s = s[:i+1] + '\n    ' + tag + s[i+1:]
                   i = s.find('>', i+1)
+          import xml.etree.ElementTree as ET
+          ET.fromstring(s)
           p.write_text(s)
           PY
           mkdir -p android/app/src/main/res/raw
