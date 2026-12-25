@@ -20,6 +20,7 @@ export async function fetchLatestAppRelease() {
   })
   if (!response.ok) throw new Error(`release-check-failed-${response.status}`)
   const release = await response.json()
+  if (!String(release.body || '').includes('SAKINAH_STABLE_SIGNED_APK')) return null
   const asset = (release.assets || []).find((item) => item.name === 'SAKINAH.apk')
     || (release.assets || []).find((item) => String(item.name || '').toLowerCase().endsWith('.apk'))
   return {
