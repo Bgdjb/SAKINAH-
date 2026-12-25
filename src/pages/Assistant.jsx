@@ -58,12 +58,12 @@ export default function Assistant() {
         <img src={`${BASE_URL}img/ask-avatar.png`} alt="" width={44} height={44}
           style={{ borderRadius: 13, boxShadow: '0 4px 14px color-mix(in srgb, var(--green) 25%, transparent)' }} />
         <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0, display: 'flex', gap: 9, alignItems: 'center' }}>
-          اسأل سكينة
+          اسأل SAKINAH
         </h2>
         <span className="chip chip-gold">بحث ذكي موثّق</span>
       </div>
       <div style={{ fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.9, marginBottom: 14 }}>
-        يجيب من محتوى سكينة الموثّق فقط (المصحف، الأذكار، الأدعية، الفتاوى، الحديث) مع ذكر المصدر — لا يخترع إجابات.
+        يجيب من محتوى SAKINAH الموثّق فقط (المصحف، الأذكار، الأدعية، الفتاوى، الحديث) مع ذكر المصدر — لا يخترع إجابات.
       </div>
 
       {/* الاقتراحات */}
@@ -236,7 +236,7 @@ async function resolve(question, store) {
   }
 
   if (!out.length) {
-    out.push({ text: 'لم أجد إجابة مطابقة في المحتوى الموثّق. جرّب صياغة أقصر — مثل: «الوضوء»، «نصاب الزكاة»، «دعاء الهم»، «حديث عن الصدق».', src: 'بحث في محتوى سكينة فقط' })
+    out.push({ text: 'لم أجد إجابة مطابقة في المحتوى الموثّق. جرّب صياغة أقصر — مثل: «الوضوء»، «نصاب الزكاة»، «دعاء الهم»، «حديث عن الصدق».', src: 'بحث في محتوى SAKINAH فقط' })
   }
   return out.slice(0, 3)
 }
