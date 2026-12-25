@@ -43,7 +43,10 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Render high-resolution vector app icon
-        run: convert -background none public/icon.svg -resize 1024x1024 public/icon.png
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          convert -background none public/icon.svg -resize 1024x1024 public/icon.png
 
       - name: Build web app for Android WebView
         run: npm run build
@@ -112,8 +115,6 @@ jobs:
 
       - name: Keep the existing SAKINAH logo as the Android launcher icon
         run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
