@@ -15,6 +15,7 @@ import ChoiceMenu from '../components/ChoiceMenu.jsx'
 export default function Settings() {
   const { settings, set } = useStore()
   const prayer = usePrayer()
+  const [exactPerm, setExactPerm] = useState('prompt')
   const [notifPerm, setNotifPerm] = useState(() => (
     Capacitor.isNativePlatform() ? 'prompt'
       : typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
@@ -22,6 +23,7 @@ export default function Settings() {
   React.useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       LocalNotifications.checkPermissions().then((p) => setNotifPerm(p.display)).catch(() => {})
+      LocalNotifications.checkExactNotificationSetting().then((p) => setExactPerm(p.exact_alarm)).catch(() => {})
     }
   }, [])
   const player = usePlayer()
@@ -186,6 +188,19 @@ export default function Settings() {
                 : notifPerm === 'unsupported' ? 'المتصفح لا يدعم الإشعارات'
                 : 'الإشعارات: غير مفعّلة'}
             </span>
+            {Capacitor.isNativePlatform() && (
+              <span className="chip" style={exactPerm === 'denied' ? { color: 'var(--danger)' } : {}}>
+                {exactPerm === 'granted' ? '✓ مواعيد دقيقة مسموحة' : 'التنبيهات الدقيقة تحتاج إذن أندرويد'}
+              </span>
+            )}
+            {Capacitor.isNativePlatform() && exactPerm !== 'granted' && (
+              <button className="btn" onClick={() => {
+                LocalNotifications.changeExactNotificationSetting()
+                  .then((p) => { setExactPerm(p.exact_alarm); prayer.refresh() }).catch(() => {})
+              }}>
+                <Icon name="clock" size={15} /> السماح بمواعيد الأذان الدقيقة
+              </button>
+            )}
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 10, lineHeight: 1.9 }}>
             في نسخة Android تُجدول تذكيرات الصلاة محليًا للشهر الحالي والشهر التالي، وتعمل دون اتصال بعد تحميل المواقيت.
