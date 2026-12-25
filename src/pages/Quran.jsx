@@ -5,6 +5,7 @@ import { useStore } from '../store.jsx'
 import { usePlayer } from '../player.jsx'
 import Icon from '../components/Icon.jsx'
 import ChoiceMenu from '../components/ChoiceMenu.jsx'
+import { Capacitor } from '@capacitor/core'
 
 const MUSHAF_STYLES = [
   { id: 'madani', name: 'المصحف المدني (عثماني)', font: "'Amiri Quran', serif", pg: 'pg-cream' },
@@ -65,10 +66,20 @@ export default function Quran() {
     return () => document.removeEventListener('fullscreenchange', sync)
   }, [])
   const toggleMushafFullscreen = async () => {
+    if (isFullscreen) {
+      try { if (document.fullscreenElement) await document.exitFullscreen() } catch {}
+      setIsFullscreen(false)
+      return
+    }
+    if (Capacitor.isNativePlatform() || !mushafRef.current?.requestFullscreen) {
+      setIsFullscreen(true)
+      return
+    }
     try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await mushafRef.current?.requestFullscreen?.()
-    } catch {}
+      await mushafRef.current.requestFullscreen()
+    } catch {
+      setIsFullscreen(true)
+    }
   }
   const chaptersName = (id) => (data ? data.chapters[id - 1]?.name || `سورة ${id}` : '…')
   const [query, setQuery] = useState('')
@@ -187,7 +198,7 @@ export default function Quran() {
       const first = pageAyas[0]
       const juzNo = juzOfAyah(data.parts, globalId(data.offsets, first.s, first.verse))
       return (
-        <div ref={mushafRef} className={'mushaf pg-mode ' + st.pg} style={{ fontFamily: st.font }}
+        <div ref={mushafRef} className={'mushaf pg-mode ' + st.pg + (isFullscreen ? ' app-fullscreen' : '')} style={{ fontFamily: st.font }}
           onTouchStart={(e) => { pageTouch.current = e.touches[0]?.clientX ?? null }}
           onTouchEnd={(e) => {
             if (pageTouch.current == null) return
@@ -264,7 +275,7 @@ export default function Quran() {
     const bismillah = s !== 1 && s !== 9
     const gidOf = (a) => globalId(data.offsets, s, a)
     return (
-      <div ref={mushafRef} className={'mushaf ' + st.pg} style={{ fontFamily: st.font }}>
+      <div ref={mushafRef} className={'mushaf ' + st.pg + (isFullscreen ? ' app-fullscreen' : '')} style={{ fontFamily: st.font }}>
         <div className="surah-fs-row" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
           <button className="btn" onClick={toggleMushafFullscreen}><Icon name={isFullscreen ? 'minimize' : 'maximize'} size={15} /> {isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}</button>
         </div>
