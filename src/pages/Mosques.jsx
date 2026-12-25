@@ -47,9 +47,21 @@ export default function Mosques() {
       }
       const l = await findMosques(c.lat, c.lon, r, 60)
       setList(l)
+      try { localStorage.setItem('sakinah-mosques-cache-v1', JSON.stringify({ lat: c.lat, lon: c.lon, radius: r, savedAt: Date.now(), list: l })) } catch {}
       if (l.length === 0) setErr(`لا توجد مساجد مسجلة ضمن ${fmtDist(r / 1000)} — جرّب مسافة أبعد`)
     } catch (e) {
-      setErr('تعذّر جلب المساجد الآن. تأكد من اتصال الإنترنت والسماح للموقع، ثم أعد المحاولة.')
+      try {
+        const cached = JSON.parse(localStorage.getItem('sakinah-mosques-cache-v1') || 'null')
+        if (cached?.list?.length) {
+          setCenter({ lat: cached.lat, lon: cached.lon })
+          setList(cached.list)
+          setErr('يعرض التطبيق آخر مساجد تم حفظها. البحث والتحديث المباشر يحتاجان إنترنت.')
+        } else {
+          setErr('تم تحديد الموقع، لكن لا توجد قائمة مساجد محفوظة بعد. اتصل بالإنترنت مرة واحدة لتحميل المساجد القريبة.')
+        }
+      } catch {
+        setErr('تم تحديد الموقع، لكن البحث عن المساجد يحتاج اتصالًا بالإنترنت لتحميل بيانات الخريطة.')
+      }
     } finally {
       setBusy(false)
     }
