@@ -126,7 +126,7 @@ function AdhanEngine() {
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification(`حان الآن وقت صلاة ${p.ar}`, {
-            body: 'Sakinah — سكينة',
+            body: 'SAKINAH',
             icon: `${BASE_URL}icon.png`,
           })
         }
@@ -357,7 +357,7 @@ function Shell() {
           <div className="brand-logo">S</div>
           <div>
             <div className="brand-name h-ornate">Sakinah</div>
-            <div className="brand-sub">سكينة</div>
+            <div className="brand-sub">Your Islamic Companion</div>
           </div>
         </div>
         <nav style={{ overflowY: 'auto', flex: 1 }}>
