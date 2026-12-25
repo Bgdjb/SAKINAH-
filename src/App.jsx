@@ -96,10 +96,29 @@ function AdhanEngine() {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
     let cancelled = false
+    let appListener
     const syncNativeReminders = async () => {
       try {
+        // Separate Android channels: full adhan sound at prayer time, gentle reminder 5 minutes earlier.
+        await LocalNotifications.createChannel({
+          id: 'sakinah-adhan-v2',
+          name: 'أذان الصلاة',
+          description: 'تنبيه وقت الصلاة بصوت الأذان',
+          importance: 5,
+          visibility: 1,
+          sound: 'adhan',
+          vibration: true,
+        })
+        await LocalNotifications.createChannel({
+          id: 'sakinah-reminder-v2',
+          name: 'تذكير قبل الصلاة',
+          description: 'تذكير قبل دخول وقت الصلاة بخمس دقائق',
+          importance: 4,
+          visibility: 1,
+          vibration: true,
+        })
         const pending = await LocalNotifications.getPending()
-        const old = (pending.notifications || []).filter((n) => n.id >= 400000 && n.id < 420000)
+        const old = (pending.notifications || []).filter((n) => n.id >= 400000 && n.id < 440000)
         if (old.length) await LocalNotifications.cancel({ notifications: old.map((n) => ({ id: n.id })) })
         if (!settings.autoAdhan || !prayer.times) return
         const permission = await LocalNotifications.checkPermissions()
@@ -118,16 +137,27 @@ function AdhanEngine() {
         const addDay = (period, day, times) => {
           for (let i = 0; i < REAL_PRAYERS.length; i++) {
             const prayerItem = REAL_PRAYERS[i]
-            const [hour, minute] = String(times[prayerItem.key]).split(':').map(Number)
+            const [hour, minute] = String(times[prayerItem.key] || '').split(':').map(Number)
             if (!Number.isFinite(hour) || !Number.isFinite(minute)) continue
             const at = new Date(period.year, period.month - 1, day, hour, minute, 0, 0)
             if (at <= now) continue
-            const id = 400000 + period.month * 1000 + day * 10 + i
+            const baseId = 400000 + period.month * 1000 + day * 10 + i
+            const reminderAt = new Date(at.getTime() - 5 * 60 * 1000)
+            if (reminderAt > now) {
+              notices.push({
+                id: baseId + 20000,
+                title: 'اقترب موعد الصلاة',
+                body: 'باقي خمس دقائق على صلاة ' + prayerItem.ar,
+                schedule: { at: reminderAt, allowWhileIdle: true },
+                channelId: 'sakinah-reminder-v2',
+              })
+            }
             notices.push({
-              id, title: `حان وقت صلاة ${prayerItem.ar}`,
-              body: 'SAKINAH — تذكير بموعد الصلاة',
+              id: baseId,
+              title: 'حان وقت صلاة ' + prayerItem.ar,
+              body: 'SAKINAH — حان الآن وقت الصلاة',
               schedule: { at, allowWhileIdle: true },
-              sound: 'adhan.mp3',
+              channelId: 'sakinah-adhan-v2',
             })
           }
         }
@@ -136,15 +166,14 @@ function AdhanEngine() {
           const period = m === 0 ? currentMonth : nextMonth
           for (const day of results[m].value) addDay(period, day.day, day.times)
         }
-        // Offline fallback: at least schedule the remaining prayers for today from the cached daily timings.
         if (results[0].status !== 'fulfilled') addDay(currentMonth, now.getDate(), prayer.times)
         if (!cancelled && notices.length) await LocalNotifications.schedule({ notifications: notices })
       } catch (error) {
-        // Prayer reminders remain best-effort if Android notification or exact-alarm permission is disabled.
+        // Do not hide this behind a fake success; Settings exposes the notification and exact-alarm permissions.
+        console.warn('SAKINAH prayer reminder scheduling failed:', error)
       }
     }
     syncNativeReminders()
-    let appListener
     CapacitorApp.addListener('appStateChange', ({ isActive }) => {
       if (isActive) syncNativeReminders()
     }).then((handle) => { appListener = handle }).catch(() => {})
