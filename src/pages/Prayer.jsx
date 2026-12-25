@@ -4,6 +4,7 @@ import { useStore } from '../store.jsx'
 import { fetchMonth } from '../lib/prayer.js'
 import { METHODS, PRAYERS } from '../lib/prayer.js'
 import Icon from '../components/Icon.jsx'
+import ChoiceMenu from '../components/ChoiceMenu.jsx'
 import { PageHead } from './Azkar.jsx'
 
 const PRAYER_COLORS = {
@@ -96,10 +97,11 @@ export default function Prayer() {
       <div className="card" style={{ padding: '18px 22px', marginBottom: 18 }}>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
           <b style={{ fontSize: 15, display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="gear" size={17} /> طريقة الحساب</b>
-          <select className="input" style={{ flex: 1, minWidth: 240, padding: '9px 12px' }}
-            value={settings.method} onChange={(e) => set({ method: Number(e.target.value) })}>
-            {METHODS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-          </select>
+          <div style={{ flex: 1, minWidth: 240 }}>
+            <ChoiceMenu label="طريقة حساب الصلاة" value={settings.method}
+              onChange={(value) => set({ method: Number(value) })}
+              options={METHODS.map((m) => ({ value: m.id, label: m.name }))} />
+          </div>
           <div className="chip">الحساب: {settings.school === 1 ? 'حنفي' : 'شافعي'}</div>
         </div>
         <div style={{ marginTop: 12 }}>
