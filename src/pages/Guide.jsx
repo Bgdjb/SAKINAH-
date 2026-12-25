@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import './guide.css'
+import Icon from '../components/Icon.jsx'
 
 /* ================= المحتوى (مُتحقَّق من مصادر) ================= */
 
@@ -275,7 +276,7 @@ export default function Guide() {
             <path className="gd-wave w2" d="M080c150-36 30036 450 0s300-36 450 0 300 36 450 0v40H0z" fill="#1b6b8f" opacity=".4" />
           </svg>
         </div>
-        <h1>دليل العبادة</h1>
+        <h1 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}><Icon name="guide" size={30} /> دليل العبادة</h1>
         <p>كتيب متحرّك: تعلّم الوضوء والصلاة خطوة بخطوة بألوان وموجات وصور تتحرك — للأطفال والكبار</p>
       </div>
 
