@@ -20,6 +20,8 @@ const defaults = {
   accentCustom: '',   // لون مخصص كامل RGB (فارغ = الألوان الأصلية)
   goldCustom: '',       // لون التطبيق: green | maroon | blue | purple | teal
   mushafStyle: 'madani', // شكل المصحف: madani | makki | uthmani | kufi | naskh | ruqaa
+  ayahRepeatCount: 1,
+  mushafPageSound: true,
   bookmarks: [],      // [{s, a}]
   favorites: [],      // سور مختارة في فهرس القرآن [surahId]
   lastRead: { s: 1, a: 1 },
