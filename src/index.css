@@ -275,8 +275,8 @@ body::before {
   font-family: var(--font-quran);
   font-size: clamp(22px, 4.6vw, 30px);
   line-height: 2.35;
-  text-align: justify;
-  text-justify: inter-word;
+  text-align: right;
+  text-justify: auto;
 }
 .ayah { border-radius: 12px; padding: 2px 6px; transition: background 0.2s; scroll-margin-top: 90px; justify-content: flex-start; }
 .ayah:hover, .ayah.active { background: color-mix(in srgb, var(--gold) 10%, transparent); }
@@ -778,7 +778,17 @@ html[data-accent='teal'][data-theme='light'] { --green: #0d8480; --green-2: #0a6
   opacity: 0; z-index: 6; box-shadow: var(--shadow);
 }
 .pg-mode .ayah:hover .ayah-tools, .pg-mode .ayah-tools.show { opacity: 1; }
-.pg-mode .ayah-body { line-height: 2.2; }
+ .pg-mode .ayah-body { line-height: 2.05; text-align: right; text-align-last: right; word-spacing: normal; }
+.pg-mode .ayah-num { margin-inline: .16em; }
+.pg-mode .mushaf-frame { transform-origin: center; }
+.pg-mode .mushaf-frame.page-flip-in { animation: mushafPageIn .34s ease-out both; }
+@keyframes mushafPageIn {
+  from { opacity: .72; transform: perspective(900px) rotateY(-5deg) translateX(9px); }
+  to { opacity: 1; transform: perspective(900px) rotateY(0) translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-mode .mushaf-frame.page-flip-in { animation: none; }
+}
 .pg-mode .tafsir-panel { display: block; margin: 8px 0; }
 .pg-head {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
