@@ -84,10 +84,13 @@ export default function Tasbih() {
   }, [count, round, target, preset, done])
 
   const pickPreset = (p) => {
-    setPreset(p.id); setTarget(p.target); setCount(0); setPhase(0); setDone(false)
+    setPreset(p.id); setTarget(p.target); setCount(0); setRound(0)
+    setPhrase(0); setPhase(0); setDone(false)
   }
 
-  const reset = () => { setCount(0); setRound(0); setDone(false) }
+  const reset = () => {
+    setCount(0); setRound(0); setPhrase(0); setPhase(0); setDone(false)
+  }
   const pct = done ? 100 : (count / target) * 100
   const ar = (n) => Number(n).toLocaleString('ar-EG')
 
@@ -125,7 +128,7 @@ export default function Tasbih() {
 
       {/* big tap area */}
       <div className="tasbih-big" onClick={tap} role="button" tabIndex={0}
-        onKeyDown={(e) => { if (e.key === ' ') { e.preventDefault(); tap() } }}>
+        onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap() } }}>
         <svg viewBox="0 0 200 200" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
           <defs>
             <linearGradient id="tasbihGrad" x1="0%" y1="0%" x2="100%" y2="100%">
