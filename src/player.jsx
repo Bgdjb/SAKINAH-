@@ -16,6 +16,7 @@ export function PlayerProvider({ children }) {
   const [st, setSt] = useState({
     surah: null, ayah: null, mode: null, // 'ayah' | 'surah'
     playing: false, current: 0, duration: 0, loading: false, error: null,
+    repeatRemaining: 1,
   })
   stRef.current = st
   useEffect(() => { storeRef.current = settings }, [settings])
@@ -44,6 +45,13 @@ export function PlayerProvider({ children }) {
     a.addEventListener('ended', () => {
       const s = stRef.current
       if (s.mode === 'ayah' && s.surah && s.ayah) {
+        if ((s.repeatRemaining || 1) > 1) {
+          const remaining = s.repeatRemaining - 1
+          setSt((prev) => ({ ...prev, repeatRemaining: remaining, current: 0, loading: true }))
+          a.currentTime = 0
+          a.play().catch(() => {})
+          return
+        }
         const { counts, offsets } = metaRef.current
         const max = counts?.[s.surah] || 0
         if (s.ayah < max) {
@@ -94,13 +102,14 @@ export function PlayerProvider({ children }) {
     const { offsets } = metaRef.current
     if (rec.islamic && a && offsets) {
       const gid = globalId(offsets, s, a)
-      setSt({ surah: s, ayah: a, mode: 'ayah', playing: false, current: 0, duration: 0, loading: true, error: null })
+      setSt({ surah: s, ayah: a, mode: 'ayah', playing: false, current: 0, duration: 0, loading: true, error: null,
+        repeatRemaining: Math.max(1, Number(storeRef.current.ayahRepeatCount) || 1) })
       el.src = ayahUrl(rec, gid)
       el.play().catch(() => {})
     } else {
       const url = surahUrl(rec, s)
       if (!url) { setSt((prev) => ({ ...prev, error: 'no-source' })); return }
-      setSt({ surah: s, ayah: null, mode: 'surah', playing: false, current: 0, duration: 0, loading: true, error: null })
+      setSt({ surah: s, ayah: null, mode: 'surah', playing: false, current: 0, duration: 0, loading: true, error: null, repeatRemaining: 1 })
       el.src = url
       el.play().catch(() => {})
     }
@@ -141,6 +150,12 @@ export function PlayerProvider({ children }) {
     if (el && isFinite(t)) { el.currentTime = t; setSt((s) => ({ ...s, current: t })) }
   }, [])
 
+  const setRepeatCount = useCallback((count) => {
+    const value = Math.max(1, Math.min(50, Number(count) || 1))
+    set({ ayahRepeatCount: value })
+    setSt((prev) => ({ ...prev, repeatRemaining: value }))
+  }, [set])
+
   const setReciter = useCallback((id) => {
     set({ reciterId: id })
     const s = stRef.current
@@ -162,6 +177,7 @@ export function PlayerProvider({ children }) {
 
   const value = {
     reciters, reciter: currentReciter(), st, play, toggle, stop, next, prev, seek, setReciter,
+    repeatCount: Math.max(1, Number(settings.ayahRepeatCount) || 1), setRepeatCount,
     isPlaying: st.playing,
     highlight: st.mode === 'ayah' ? { s: st.surah, a: st.ayah } : null,
   }
