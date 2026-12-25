@@ -19,6 +19,8 @@ const defaults = {
   accent: 'green',
   accentCustom: '',   // لون مخصص كامل RGB (فارغ = الألوان الأصلية)
   goldCustom: '',       // لون التطبيق: green | maroon | blue | purple | teal
+  backgroundCustom: '',
+  wallpaper: 'ornate',
   mushafStyle: 'madani', // شكل المصحف: madani | makki | uthmani | kufi | naskh | ruqaa
   ayahRepeatCount: 1,
   mushafPageSound: true,
