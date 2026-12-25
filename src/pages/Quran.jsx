@@ -334,7 +334,7 @@ export default function Quran() {
         </div>
 
         {/* surah nav */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18, gap: 10 }}>
+        <div className="surah-nav" style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18, gap: 10 }}>
           <button className="btn" disabled={s <= 1} onClick={() => nav(`/quran/${s - 1}`)}>
             <Icon name="chevR" size={16} /> السابقة
           </button>
