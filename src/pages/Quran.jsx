@@ -188,13 +188,20 @@ export default function Quran() {
       const first = pageAyas[0]
       const juzNo = juzOfAyah(data.parts, globalId(data.offsets, first.s, first.verse))
       return (
-        <div className={'mushaf pg-mode ' + st.pg} style={{ fontFamily: st.font }}>
+        <div ref={mushafRef} className={'mushaf pg-mode ' + st.pg} style={{ fontFamily: st.font }}
+          onTouchStart={(e) => { pageTouch.current = e.touches[0]?.clientX ?? null }}
+          onTouchEnd={(e) => {
+            if (pageTouch.current == null) return
+            const delta = e.changedTouches[0].clientX - pageTouch.current
+            pageTouch.current = null
+            if (Math.abs(delta) > 55) flipTo(page + (delta < 0 ? 1 : -1))
+          }}>
           <div className="pg-head">
             <span>الجزء {juzNo}</span>
             <span className="pg-head-num">{page}</span>
             <span>سورة {data.chapters[first.s - 1].name}</span>
           </div>
-          <div className="mushaf-frame">
+          <div key={page} className="mushaf-frame page-flip-in">
             <div className="ayah-body aya-flow">
               {pageAyas.map((r, i) => {
                 const active = player.highlight?.s === r.s && player.highlight?.a === r.verse
@@ -231,15 +238,23 @@ export default function Quran() {
             </div>
           </div>
           <div className="page-foot">
-            <button className="btn" disabled={page <= 1} onClick={() => setPage((pv) => Math.max(1, pv - 1))}>
+            <button className="btn" disabled={page <= 1} onClick={() => flipTo(page - 1)}>
               <Icon name="chevR" size={16} /> الصفحة السابقة
             </button>
             <div className="page-jump">
               <input className="input" type="number" min={1} max={604} value={page} style={{ width: 92, padding: '8px 10px', textAlign: 'center' }}
-                onChange={(e) => setPage(Math.max(1, Math.min(604, Number(e.target.value) || 1)))} />
-              <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 700 }}>من604</span>
+                onChange={(e) => flipTo(e.target.value)} />
+              <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 700 }}>من 604</span>
             </div>
-            <button className="btn" disabled={page >= 604} onClick={() => setPage((pv) => Math.min(604, pv + 1))}>
+            <button className="btn" onClick={() => set({ mushafPageSound: settings.mushafPageSound === false })} title="صوت تقليب الصفحات">
+              <Icon name={settings.mushafPageSound === false ? 'volume-x' : 'volume-2'} size={15} />
+              {settings.mushafPageSound === false ? 'الصوت متوقف' : 'صوت الورق'}
+            </button>
+            <button className="btn" onClick={toggleMushafFullscreen} title="ملء الشاشة">
+              <Icon name={isFullscreen ? 'minimize' : 'maximize'} size={15} />
+              {isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
+            </button>
+            <button className="btn" disabled={page >= 604} onClick={() => flipTo(page + 1)}>
               الصفحة التالية <Icon name="chevL" size={16} />
             </button>
           </div>
