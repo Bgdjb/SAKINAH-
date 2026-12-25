@@ -137,7 +137,7 @@ function AdhanEngine() {
           for (const day of results[m].value) addDay(period, day.day, day.times)
         }
         // Offline fallback: at least schedule the remaining prayers for today from the cached daily timings.
-        if (results.every((x) => x.status !== 'fulfilled')) addDay(currentMonth, now.getDate(), prayer.times)
+        if (results[0].status !== 'fulfilled') addDay(currentMonth, now.getDate(), prayer.times)
         if (!cancelled && notices.length) await LocalNotifications.schedule({ notifications: notices })
       } catch (error) {
         // Prayer reminders remain best-effort if Android notification or exact-alarm permission is disabled.
