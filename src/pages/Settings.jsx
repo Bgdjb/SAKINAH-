@@ -37,7 +37,7 @@ export default function Settings() {
       setCity(r.city || settings.city); setCountry(r.country || settings.country)
       setMsg('✓ حُدّث الموقع تلقائيًا')
     } catch {
-      setMsg('تعذّر تحديد الموقع — تأكد من السماح للموقع للمتصفح')
+      setMsg('تعذّر تحديد الموقع. اسمح للتطبيق باستخدام الموقع من إعدادات أندرويد ثم جرّب مرة أخرى.')
     } finally {
       setBusy(false)
       setTimeout(() => setMsg(''), 3000)
@@ -273,7 +273,7 @@ export default function Settings() {
             <Icon name="info" size={18} style={{ color: 'var(--gold)' }} /> عن التطبيق
           </b>
           <div style={{ fontSize: 13.5, color: 'var(--muted)', lineHeight: 2.1 }}>
-            <b style={{ color: 'var(--text)' }}>سكينة — Sakinah</b> — تطبيق إسلامي شامل: المصحف بتشريكه الكامل،
+            <b style={{ color: 'var(--text)' }}>SAKINAH</b> — تطبيق إسلامي شامل: المصحف بتشريكه الكامل،
             التفسير الميسر (مجمع الملك فهد)، ٤٠ قارئًا، الأذكار والأدعية بأسانيدها، ٥١ أذانًا بصوت أشهر المؤذنين، ويُحفظ التطبيق للعمل بدون إنترنت بعد أول زيارة،96 فتوى من إسلام ويب وإسلام سؤال وجواب،
             مواقيت الصلاة مع العدّاد التلقائي، أقرب المساجد، اتجاه القبلة، أسماء الله الحسنى، والفضائل — كل نص
             ديني مرفق بمصدره.
