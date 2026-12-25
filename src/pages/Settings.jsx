@@ -184,7 +184,7 @@ export default function Settings() {
             )}
             <span className="chip" style={notifPerm === 'denied' ? { color: 'var(--danger)' } : {}}>
               {notifPerm === 'granted' ? '✓ الإشعارات مسموحة'
-                : notifPerm === 'denied' ? '✗ الإشعارات محظورة — فعّلها من إعدادات المتصفح'
+                : notifPerm === 'denied' ? '✗ الإشعارات محظورة — فعّلها من إعدادات أندرويد'
                 : notifPerm === 'unsupported' ? 'المتصفح لا يدعم الإشعارات'
                 : 'الإشعارات: غير مفعّلة'}
             </span>
