@@ -41,8 +41,8 @@ const GROUPS = [
     title: 'الأذكار والأدعية', icon: 'azkar',
     items: [
       { id: 'azkar', name: 'الأذكار الكاملة', desc: '121 ذكرًا للصباح والمساء والأدعية — مع المصادر', file: 'azkar.json' },
-      { id: 'duas', name: 'الأدعية المختارة', desc: '48 دعاءً قرآنيًا ونبوية بمصادرها', file: 'duas.json' },
-      { id: 'sunnah', name: 'السنن النبوية', desc: '28 سنن مأثورة بمصادرها', file: 'sunnah.json' },
+      { id: 'duas', name: 'الأدعية المختارة', desc: '56 دعاءً قرآنيًا ونبويًا بمصادرها', file: 'duas.json' },
+      { id: 'sunnah', name: 'السنن النبوية', desc: '35 سنة نبوية بمصادرها', file: 'sunnah.json' },
       { id: 'tasbih', name: 'بيانات التسبيح', desc: 'الذكر المأثور وحكمه', file: 'tasbih.json' },
     ],
   },
