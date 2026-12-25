@@ -63,6 +63,8 @@ jobs:
             mkdir -p "$target"
             convert public/icon.png -resize ${size}x${size} -gravity center -background none -extent ${size}x${size} "$target/ic_launcher.png"
             cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
+            foreground=$((size * 9 / 4))
+            convert public/icon.png -resize 68%x68% -gravity center -background none -extent ${foreground}x${foreground} "$target/ic_launcher_foreground.png"
           done
 
       - name: Build debug APK
