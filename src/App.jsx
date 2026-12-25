@@ -101,7 +101,7 @@ function AdhanEngine() {
         const pending = await LocalNotifications.getPending()
         const old = (pending.notifications || []).filter((n) => n.id >= 400000 && n.id < 420000)
         if (old.length) await LocalNotifications.cancel({ notifications: old.map((n) => ({ id: n.id })) })
-        if (!settings.autoAdhan || !prayer.times || Capacitor.isNativePlatform()) return
+        if (!settings.autoAdhan || !prayer.times) return
         const permission = await LocalNotifications.checkPermissions()
         if (permission.display !== 'granted') return
         const now = new Date()
@@ -165,7 +165,7 @@ function AdhanEngine() {
   }
 
   useEffect(() => {
-    if (!settings.autoAdhan || !prayer.times) return
+    if (!settings.autoAdhan || !prayer.times || Capacitor.isNativePlatform()) return
     const check = () => {
       try {
         const key = 'sakinah-adhan-fired'
