@@ -11,6 +11,9 @@ import { BASE_URL } from '../lib/data.js'
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import ChoiceMenu from '../components/ChoiceMenu.jsx'
+import { Browser } from '@capacitor/browser'
+import appPackage from '../../package.json'
+import { fetchLatestAppRelease, isNewerVersion } from '../lib/app-update.js'
 
 export default function Settings() {
   const { settings, set } = useStore()
@@ -31,6 +34,36 @@ export default function Settings() {
   const [country, setCountry] = useState(settings.country)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
+  const [updateInfo, setUpdateInfo] = useState(null)
+  const [updateChecking, setUpdateChecking] = useState(false)
+  const [updateError, setUpdateError] = useState('')
+  const currentVersion = appPackage.version || '1.1.0'
+
+  const checkAppUpdate = async () => {
+    setUpdateChecking(true)
+    setUpdateError('')
+    try {
+      const release = await fetchLatestAppRelease()
+      setUpdateInfo(release)
+      if (!release) setUpdateError('لم يتم نشر إصدار رسمي حتى الآن.')
+    } catch (error) {
+      setUpdateError('تعذّر التحقق الآن. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.')
+    } finally {
+      setUpdateChecking(false)
+    }
+  }
+
+  React.useEffect(() => { checkAppUpdate() }, [])
+
+  const installAppUpdate = async () => {
+    const url = updateInfo?.apkUrl || updateInfo?.releaseUrl
+    if (!url) return
+    try {
+      await Browser.open({ url })
+    } catch {
+      window.open(url, '_blank', 'noopener,noreferrer')
+    }
+  }
 
   const saveCity = () => {
     if (!city.trim() || !country.trim()) return
@@ -77,6 +110,34 @@ export default function Settings() {
       <PageHead title="الإعدادات" desc="الموقع وطريقة الحساب والقارئ والأذان والمظهر." />
 
       <div style={{ display: 'grid', gap: 16 }}>
+        {/* app updates */}
+        <div className="card" style={{ padding: '18px 22px' }}>
+          <b style={{ fontSize: 15.5, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+            <Icon name="download" size={18} style={{ color: 'var(--gold)' }} /> تحديث التطبيق
+          </b>
+          <div style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.9 }}>
+            الإصدار المثبّت: <b style={{ color: 'var(--text)' }}>{currentVersion}</b>
+            {updateInfo && <span> · أحدث إصدار: <b style={{ color: 'var(--text)' }}>{updateInfo.version}</b></span>}
+          </div>
+          {updateInfo && isNewerVersion(updateInfo.version, currentVersion) ? (
+            <div style={{ marginTop: 10 }}>
+              <div style={{ color: 'var(--green)', fontWeight: 800, fontSize: 13.5 }}>يتوفر تحديث جديد لـ SAKINAH</div>
+              <button className="btn btn-gold" style={{ marginTop: 10 }} onClick={installAppUpdate}>
+                <Icon name="download" size={16} /> تحميل وتثبيت التحديث
+              </button>
+            </div>
+          ) : updateInfo ? (
+            <div style={{ marginTop: 8, color: 'var(--green)', fontSize: 13, fontWeight: 700 }}>✓ التطبيق محدّث إلى آخر إصدار</div>
+          ) : null}
+          {updateError && <div style={{ marginTop: 8, color: 'var(--muted)', fontSize: 12.5 }}>{updateError}</div>}
+          <button className="btn" style={{ marginTop: 12 }} disabled={updateChecking} onClick={checkAppUpdate}>
+            <Icon name="refresh" size={15} /> {updateChecking ? 'جارٍ فحص التحديثات...' : 'فحص التحديثات'}
+          </button>
+          <div style={{ marginTop: 9, color: 'var(--muted)', fontSize: 11.5, lineHeight: 1.8 }}>
+            عند توفر إصدار جديد، سيتم فتح صفحة التحميل. وافق على تثبيت APK من أندرويد؛ لن تُحذف إعداداتك أو بياناتك أثناء التحديث.
+          </div>
+        </div>
+
         {/* location */}
         <div className="card" style={{ padding: '18px 22px' }}>
           <b style={{ fontSize: 15.5, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
