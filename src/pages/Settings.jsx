@@ -6,7 +6,6 @@ import { usePrayer } from '../prayer-context.jsx'
 import { usePlayer } from '../player.jsx'
 import Icon from '../components/Icon.jsx'
 import { PageHead } from './Azkar.jsx'
-import SupportCard from '../components/SupportCard.jsx'
 import { BASE_URL } from '../lib/data.js'
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
@@ -372,6 +371,10 @@ export default function Settings() {
                 ['kufi2', 'كوفي حديث', "'Reem Kufi', sans-serif"],
                 ['naskh', 'النسخ', "'Noto Naskh Arabic', serif"],
                 ['ruqaa', 'الديواني (رقعة)', "'Aref Ruqaa', serif"],
+                ['royal', 'ملكي داكن', "'Amiri Quran', serif"],
+                ['rose', 'وردي هادئ', "'Noto Naskh Arabic', serif"],
+                ['midnight', 'ليلي فاخر', "'Scheherazade New', serif"],
+                ['parchment', 'رق قديم', "'Amiri Quran', serif"],
               ].map(([id, label, font]) => (
                 <button key={id} className={'btn ' + (settings.mushafStyle === id ? 'btn-gold' : '')}
                   style={{ padding: '12px 14px', textAlign: 'center', display: 'grid', gap: 4 }}
@@ -387,8 +390,17 @@ export default function Settings() {
           </div>
         </div>
 
-        {/* دعم واستمرار */}
-        <SupportCard />
+        <div className="card transfer-card" style={{ padding: '20px 22px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+            <span className="transfer-mark">✦</span>
+            <div><b style={{ fontSize: 16 }}>رقم التحويل</b><div style={{ color: 'var(--muted)', fontSize: 12.5 }}>استخدم الرقم التالي للتحويل</div></div>
+          </div>
+          <div dir="ltr" style={{ fontSize: 25, fontWeight: 900, letterSpacing: 1.5, textAlign: 'center', padding: '13px 8px', borderRadius: 14, background: 'var(--surface-2)', border: '1px solid var(--border)' }}>01208721657</div>
+          <button className="btn btn-gold" style={{ width: '100%', marginTop: 12 }} onClick={() => { navigator.clipboard?.writeText('01208721657').then(() => setMsg('تم نسخ رقم التحويل')).catch(() => setMsg('01208721657')) }}>
+            <Icon name="copy" size={16} /> نسخ الرقم
+          </button>
+          {msg && <div style={{ color: 'var(--gold)', fontSize: 12.5, marginTop: 8 }}>{msg}</div>}
+        </div>
 
         {/* danger / info */}
         <div className="card" style={{ padding: '18px 22px' }}>
