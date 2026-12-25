@@ -25,6 +25,7 @@ export default function Quran() {
   const [view, setView] = useState('surah') // 'surah' | 'juz'
   const [readMode, setReadMode] = useState(pageRoute ? 'page' : 'surah') // 'surah' | 'page'
   const [page, setPage] = useState(1)          // وضع الصفحة (1..604)
+  const { settings, set, toggleBookmark } = useStore()
   const [isFullscreen, setIsFullscreen] = useState(false)
   const mushafRef = useRef(null)
   const pageTouch = useRef(null)
@@ -73,7 +74,6 @@ export default function Quran() {
   const [results, setResults] = useState(null)
   const [tafsir, setTafsir] = useState(null)
   const [openTafsir, setOpenTafsir] = useState(null) // ayah number
-  const { settings, set, toggleBookmark } = useStore()
   const player = usePlayer()
   const ayahRefs = useRef({})
 
