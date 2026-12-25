@@ -62,8 +62,16 @@ export default function Quran() {
   }, [settings.mushafPageSound, page])
   useEffect(() => {
     const sync = () => setIsFullscreen(Boolean(document.fullscreenElement))
+    const exitFromBack = () => {
+      if (document.fullscreenElement) document.exitFullscreen?.().catch?.(() => {})
+      setIsFullscreen(false)
+    }
     document.addEventListener('fullscreenchange', sync)
-    return () => document.removeEventListener('fullscreenchange', sync)
+    window.addEventListener('sakinah-exit-fullscreen', exitFromBack)
+    return () => {
+      document.removeEventListener('fullscreenchange', sync)
+      window.removeEventListener('sakinah-exit-fullscreen', exitFromBack)
+    }
   }, [])
   const toggleMushafFullscreen = async () => {
     if (isFullscreen) {
@@ -224,7 +232,7 @@ export default function Quran() {
                     {showBis && <span className="mz-bis">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>}
                     <span ref={(el) => (ayahRefs.current[key] = el)} className={'ayah' + (active ? ' active' : '')}
                       id={`ayah-${key}`}>
-                      {r.text}
+                      {r.text?.trim()}
                       <span className="ayah-num">{r.verse}</span>
                       <span className={'ayah-tools' + (openTafsir === key || active ? ' show' : '')}>
                         <button className={'tool-btn' + (active ? ' on' : '')} title="استماع من هنا"
@@ -300,7 +308,7 @@ export default function Quran() {
                   className={'ayah' + (active ? ' active' : '')}
                   id={`ayah-${a.verse}`}
                 >
-                  {a.text}
+                  {a.text?.trim()}
                   <span className="ayah-num">{a.verse}</span>
                   <span className={'ayah-tools' + (openTafsir === `${s}:${a.verse}` || active ? ' show' : '')}>
                     <button className={'tool-btn' + (active ? ' on' : '')} title="استماع من هنا"
