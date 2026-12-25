@@ -274,11 +274,14 @@ body::before {
 .ayah-body {
   font-family: var(--font-quran);
   font-size: clamp(22px, 4.6vw, 30px);
-  line-height: 2.35;
+  line-height: 2.18;
+  direction: rtl;
   text-align: right;
-  text-justify: auto;
+  text-justify: none;
+  word-spacing: normal;
+  letter-spacing: 0;
 }
-.ayah { border-radius: 12px; padding: 2px 6px; transition: background 0.2s; scroll-margin-top: 90px; justify-content: flex-start; }
+.ayah { border-radius: 12px; padding: 0 1px; margin: 0; transition: background 0.2s; scroll-margin-top: 90px; white-space: normal; }
 .ayah:hover, .ayah.active { background: color-mix(in srgb, var(--gold) 10%, transparent); }
 .ayah.active { outline: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
 .ayah-num {
@@ -725,7 +728,7 @@ html[data-accent='teal'][data-theme='light'] { --green: #0d8480; --green-2: #0a6
 
 /* ============ وضع الصفحة: نص متصل + فواصل السور ============ */
 .aya-flow { display: block; }
-.aya-flow .ayah { padding: 0 3px; }
+.aya-flow .ayah { padding: 0 1px; margin: 0; }
 .mz-divider {
   display: block; text-align: center; margin: 14px 0 10px; font-family: var(--font-quran);
   font-size: clamp(19px, 4vw, 25px); color: var(--gold-2); font-weight: 700;
@@ -778,7 +781,7 @@ html[data-accent='teal'][data-theme='light'] { --green: #0d8480; --green-2: #0a6
   opacity: 0; z-index: 6; box-shadow: var(--shadow);
 }
 .pg-mode .ayah:hover .ayah-tools, .pg-mode .ayah-tools.show { opacity: 1; }
- .pg-mode .ayah-body { line-height: 2.05; text-align: right; text-align-last: right; word-spacing: normal; }
+.pg-mode .ayah-body { line-height: 2.08; text-align: right; text-align-last: right; word-spacing: normal; direction: rtl; }
 .pg-mode .ayah-num { margin-inline: .16em; }
 .pg-mode .mushaf-frame { transform-origin: center; }
 .pg-mode .mushaf-frame.page-flip-in { animation: mushafPageIn .34s ease-out both; }
@@ -866,3 +869,35 @@ html[data-accent='teal'][data-theme='light'] { --green: #0d8480; --green-2: #0a6
 .choice-option.selected { color:var(--gold); background:color-mix(in srgb,var(--gold) 12%,var(--surface)); border-color:var(--border); }
 .choice-option .ico { color:var(--green); flex:none; }
 @media (min-width: 761px) { .choice-back { align-items:center; } }
+
+
+/* Full-viewport Mushaf mode: works in Android WebView even without browser fullscreen UI */
+.mushaf.app-fullscreen {
+  position: fixed !important; inset: 0 !important; z-index: 220 !important;
+  width: 100vw !important; height: 100dvh !important; max-width: none !important;
+  max-height: none !important; margin: 0 !important; border-radius: 0 !important;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+  overflow: hidden !important; display: flex !important; flex-direction: column !important;
+  background: var(--bg) !important;
+}
+.mushaf.app-fullscreen .mushaf-frame { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.mushaf.app-fullscreen .page-foot { flex: 0 0 auto; margin-top: 8px; gap: 6px; }
+.mushaf.app-fullscreen .surah-nav { flex: 0 0 auto; }
+.mushaf.app-fullscreen .surah-head { flex: 0 0 auto; margin-bottom: 8px; }
+.mushaf.app-fullscreen .ayah-body { font-size: clamp(21px, 5vw, 34px); line-height: 2.1; }
+.mushaf.app-fullscreen .page-foot .btn { padding: 8px 10px; font-size: 12px; }
+html[data-wallpaper='minimal'] body::before { opacity: .12; background-size: 110px; }
+html[data-wallpaper='stars'] body::before {
+  opacity: .75;
+  background-image: radial-gradient(circle at 15% 22%, color-mix(in srgb,var(--gold) 25%,transparent) 1px,transparent 2px),
+    radial-gradient(circle at 76% 68%, color-mix(in srgb,var(--green) 24%,transparent) 1px,transparent 2px),
+    radial-gradient(circle at 45% 88%, color-mix(in srgb,var(--gold) 18%,transparent) 1px,transparent 2px);
+  background-size: 90px 90px, 130px 130px, 170px 170px;
+}
+html[data-wallpaper='none'] body::before { display: none; }
+@media (max-width: 520px) {
+  .mushaf.app-fullscreen { padding: 8px !important; }
+  .mushaf.app-fullscreen .page-foot { justify-content: center; }
+  .mushaf.app-fullscreen .page-foot .btn { flex: 1 1 38%; }
+}
