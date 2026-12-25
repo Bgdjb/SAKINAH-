@@ -22,7 +22,7 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     env:
-      HAS_RELEASE_SIGNING: ${{ secrets.SAKINAH_KEYSTORE_BASE64 != '' }}
+      HAS_RELEASE_SIGNING: ${{ secrets.SAKINAH_KEYSTORE_BASE64 != '' && secrets.SAKINAH_KEYSTORE_PASSWORD != '' && secrets.SAKINAH_KEY_ALIAS != '' && secrets.SAKINAH_KEY_PASSWORD != '' }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -106,6 +106,9 @@ jobs:
           PY
           mkdir -p android/app/src/main/res/raw
           cp public/audio/adhan/makkah-haram.mp3 android/app/src/main/res/raw/adhan.mp3
+
+      - name: Install image tools for launcher icon generation
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
 
       - name: Keep the existing SAKINAH logo as the Android launcher icon
         run: |
