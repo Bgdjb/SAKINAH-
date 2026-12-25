@@ -1,9 +1,17 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
 
 export default function ChoiceMenu({ value, onChange, options = [], label = 'اختيار', disabled = false, className = '' }) {
   const [open, setOpen] = useState(false)
   const selected = options.find((x) => String(x.value) === String(value))
+  useEffect(() => {
+    if (!open) return
+    const closeOnBack = () => setOpen(false)
+    window.addEventListener('sakinah-back', closeOnBack)
+    const onKey = (event) => { if (event.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('sakinah-back', closeOnBack); window.removeEventListener('keydown', onKey) }
+  }, [open])
   return (
     <>
       <button type="button" className={'choice-trigger ' + className} disabled={disabled}
