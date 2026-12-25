@@ -101,7 +101,9 @@ function AdhanEngine() {
 
   // تشغيل أذان محلي مع حماية من الحظر
   const playLocal = (p, file, fallbackNote) => {
-    const el = new Audio(`${BASE_URL}audio/adhan/${file || 'makkah-haram'}.mp3`)
+    const name = String(file || 'makkah-haram')
+    const filename = name.endsWith('.mp3') ? name : name + '.mp3'
+    const el = new Audio(`${BASE_URL}audio/adhan/${filename}`)
     audioRef.current = el
     el.play().then(() => { setNote(fallbackNote || ''); setActive({ prayer: p, adhan: null, mode: 'audio' }) })
       .catch(() => setPending(p))
@@ -115,7 +117,7 @@ function AdhanEngine() {
         const fired = JSON.parse(localStorage.getItem(key) || '{}')
         const today = new Date().toDateString()
         for (const k of Object.keys(fired)) if (k !== today) delete fired[k] // تنظيف الأيام القديمة
-        const due = checkAdhanTrigger(prayer.times, new Date(), 120)
+        const due = checkAdhanTrigger(prayer.times, new Date(), 300)
         for (const p of due) {
           if ((fired[today] || []).includes(p.key)) continue
           fired[today] = [...(fired[today] || []), p.key]
@@ -136,17 +138,22 @@ function AdhanEngine() {
       try {
         if (!adhansRef.current) adhansRef.current = await loadJSON('adhans')
         const adhan = adhansRef.current.find((a) => a.id === settings.adhanId) || adhansRef.current[0]
-        if (adhan && adhan.youtube) { setNote(''); setActive({ prayer: p, adhan, mode: 'yt' }); return }
-        playLocal(p, adhan?.file)
+        // Scheduled adhan must use a local file; WebView/YouTube autoplay is blocked on many devices.
+        playLocal(p, adhan?.fallback || adhan?.file || 'makkah-haram.mp3')
       } catch {
         playLocal(p)
       }
     }
     check()
-    const id = setInterval(check, 30000)
+    const id = setInterval(check, 15000)
     const onVis = () => { if (!document.hidden) check() }
     document.addEventListener('visibilitychange', onVis)
-    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVis) }
+    let appListener
+    if (Capacitor.isNativePlatform()) {
+      CapacitorApp.addListener('appStateChange', ({ isActive }) => { if (isActive) check() })
+        .then((handle) => { appListener = handle }).catch(() => {})
+    }
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVis); appListener?.remove() }
   }, [prayer.times, settings.autoAdhan, settings.adhanId])
 
   // بث أذان المسجد النبوي (يوتيوب) مع رجوع للأذان المحلي عند التعذّر
@@ -336,6 +343,7 @@ function Shell() {
     let listener
     let alive = true
     CapacitorApp.addListener('backButton', () => {
+      if (document.querySelector('.choice-back')) { window.dispatchEvent(new Event('sakinah-back')); return }
       if (more) { setMore(false); return }
       const previous = routeStack.current.pop()
       if (previous) navigate(previous)
