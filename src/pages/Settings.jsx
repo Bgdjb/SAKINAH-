@@ -8,14 +8,22 @@ import Icon from '../components/Icon.jsx'
 import { PageHead } from './Azkar.jsx'
 import SupportCard from '../components/SupportCard.jsx'
 import { BASE_URL } from '../lib/data.js'
+import { Capacitor } from '@capacitor/core'
+import { LocalNotifications } from '@capacitor/local-notifications'
 import ChoiceMenu from '../components/ChoiceMenu.jsx'
 
 export default function Settings() {
   const { settings, set } = useStore()
   const prayer = usePrayer()
   const [notifPerm, setNotifPerm] = useState(() => (
-    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
+    Capacitor.isNativePlatform() ? 'prompt'
+      : typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
   ))
+  React.useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      LocalNotifications.checkPermissions().then((p) => setNotifPerm(p.display)).catch(() => {})
+    }
+  }, [])
   const player = usePlayer()
   const [city, setCity] = useState(settings.city)
   const [country, setCountry] = useState(settings.country)
@@ -141,7 +149,14 @@ export default function Settings() {
                 const next = !settings.autoAdhan
                 set({ autoAdhan: next })
                 if (next) {
-                  try { Notification.requestPermission().then((p) => setNotifPerm(p)).catch(() => {}) } catch {}
+                  if (Capacitor.isNativePlatform()) {
+                    LocalNotifications.requestPermissions().then((p) => {
+                      setNotifPerm(p.display)
+                      if (p.display === 'granted') prayer.refresh()
+                    }).catch(() => {})
+                  } else {
+                    try { Notification.requestPermission().then((p) => setNotifPerm(p)).catch(() => {}) } catch {}
+                  }
                   // فتح مسار الصوت بموافقة المستخدم: نغمة أذان قصيرة
                   try {
                     const a = new Audio(`${BASE_URL}audio/adhan/makkah-haram.mp3`)
@@ -154,8 +169,14 @@ export default function Settings() {
             </button>
             <span className="chip">الأذان: {settings.adhanId}</span>
             <a href="#/adhan" className="btn" style={{ textDecoration: 'none' }}>تغيير صوت الأذان</a>
-            {'Notification' in window && notifPerm !== 'granted' && notifPerm !== 'unsupported' && notifPerm !== 'denied' && (
-              <button className="btn" onClick={() => { try { Notification.requestPermission().then((p) => setNotifPerm(p)).catch(() => {}) } catch {} }}>
+            {notifPerm !== 'granted' && notifPerm !== 'unsupported' && notifPerm !== 'denied' && (
+              <button className="btn" onClick={() => {
+                if (Capacitor.isNativePlatform()) {
+                  LocalNotifications.requestPermissions().then((p) => { setNotifPerm(p.display); if (p.display === 'granted') prayer.refresh() }).catch(() => {})
+                } else {
+                  try { Notification.requestPermission().then((p) => setNotifPerm(p)).catch(() => {}) } catch {}
+                }
+              }}>
                 <Icon name="bell" size={15} /> تفعيل الإشعارات
               </button>
             )}
@@ -167,9 +188,9 @@ export default function Settings() {
             </span>
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 10, lineHeight: 1.9 }}>
-            عند دخول وقت كل صلاة يُشغَّل الأذان المختار تلقائيًا مع إشعار في الجهاز.
-            <b style={{ color: 'var(--text)' }}> اترك التاب مفتوحًا أو ثبّت التطبيق</b> حتى يصل الأذان في وقتها،
-            وإذا منع المتصفح التشغيل التلقائي تظهر نافذة كبيرة بزر «تشغيل الأذان».
+            في نسخة Android تُجدول تذكيرات الصلاة محليًا للشهر الحالي والشهر التالي، وتعمل دون اتصال بعد تحميل المواقيت.
+            يلزم السماح بالإشعارات والتنبيهات الدقيقة من أندرويد. صوت التنبيه في الخلفية هو أذان الحرم المكي المرفق؛
+            أما عند استخدام التطبيق في المتصفح فيلزم إبقاؤه مفتوحًا للسماح بالتشغيل التلقائي.
           </div>
         </div>
 
