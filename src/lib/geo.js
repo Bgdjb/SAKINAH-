@@ -108,6 +108,9 @@ async function photonMosques(lat, lon, limit = 40) {
 export async function findMosques(lat, lon, radius = 5000, limit = 60) {
   const query = `[out:json][timeout:25];
 (
+  node["amenity"="mosque"](around:${radius},${lat},${lon});
+  way["amenity"="mosque"](around:${radius},${lat},${lon});
+  relation["amenity"="mosque"](around:${radius},${lat},${lon});
   node["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon});
   way["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon});
   relation["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon});
@@ -155,8 +158,9 @@ out center;`
 }
 
 export function mapsLink(name, lat, lon) {
-  return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}&query_place=${encodeURIComponent(name)}`
+  const query = name ? `${name} ${lat},${lon}` : `${lat},${lon}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
 }
 export function directionsLink(lat, lon) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lon}`)}&travelmode=walking`
 }
