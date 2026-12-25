@@ -42,12 +42,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Render high-resolution vector app icon
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
-          convert -background none public/icon.svg -resize 1024x1024 public/icon.png
-
       - name: Build web app for Android WebView
         run: npm run build
         env:
