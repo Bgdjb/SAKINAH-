@@ -58,7 +58,8 @@ jobs:
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text()
           marker = '<manifest'
-          i = s.find('>')
+          root = s.find(marker)
+          i = s.find('>', root)
           if i < 0:
               raise SystemExit('Android manifest opening tag not found')
           permissions = [
