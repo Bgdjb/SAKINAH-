@@ -22,15 +22,31 @@ export function qiblaBearing(lat, lon) {
   return (toDeg(Math.atan2(y, x)) + 360) % 360
 }
 
-export function getCoords() {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('no-geo'))
-    navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-      (err) => reject(err),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
-    )
-  })
+export async function getCoords() {
+  // Native Android permission flow first; browser geolocation remains the PWA fallback.
+  try {
+    const { Geolocation } = await import('@capacitor/geolocation')
+    let permission = await Geolocation.checkPermissions()
+    if (permission.location !== 'granted' && permission.location !== 'limited') {
+      permission = await Geolocation.requestPermissions()
+    }
+    if (permission.location !== 'granted' && permission.location !== 'limited') {
+      throw new Error('location-permission-denied')
+    }
+    const pos = await Geolocation.getCurrentPosition({
+      enableHighAccuracy: true, timeout: 20000, maximumAge: 300000,
+    })
+    return { lat: pos.coords.latitude, lon: pos.coords.longitude }
+  } catch (pluginError) {
+    if (!navigator.geolocation) throw pluginError || new Error('no-geo')
+    return await new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        (err) => reject(err),
+        { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 },
+      )
+    })
+  }
 }
 
 export async function reverseGeocode(lat, lon) {
@@ -81,8 +97,9 @@ export async function findMosques(lat, lon, radius = 5000, limit = 60) {
 (
   node["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon});
   way["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon});
+  relation["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lon});
 );
-out center ${limit};`
+out center;`
   let lastErr
   for (const base of OVERPASS) {
     try {
@@ -97,17 +114,18 @@ out center ${limit};`
         const mlat = e.lat ?? e.center?.lat
         const mlon = e.lon ?? e.center?.lon
         const tags = e.tags || {}
+        if (!Number.isFinite(mlat) || !Number.isFinite(mlon)) return null
         return {
           id: e.id,
           name: tags['name:ar'] || tags.name || 'مسجد',
           lat: mlat,
           lon: mlon,
           dist: haversine(lat, lon, mlat, mlon),
-          type: tags.building === 'mosque' ? 'مسجد' : 'مكان للصلاة',
+          type: tags.building === 'mosque' || tags.amenity === 'mosque' ? 'مسجد' : 'مكان للصلاة',
         }
-      })
+      }).filter(Boolean)
       list.sort((a, b) => a.dist - b.dist)
-      return list
+      if (list.length) return list.slice(0, limit)
     } catch (e) {
       lastErr = e
     }
@@ -115,8 +133,8 @@ out center ${limit};`
   // بديل: فهرس photon (أسرع وأخف من Overpass)
   try {
     const list = await photonMosques(lat, lon, limit)
-    const inRadius = list.filter((m) => m.dist <= radius / 1000 + 0.5)
-    if (inRadius.length) return inRadius
+    const inRadius = list.filter((m) => m.dist <= radius / 1000)
+    if (inRadius.length) return inRadius.slice(0, limit)
   } catch (e) {
     lastErr = e
   }
