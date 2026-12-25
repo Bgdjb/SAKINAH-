@@ -7,6 +7,12 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: false,
   },
+  plugins: {
+    LocalNotifications: {
+      sound: 'adhan.mp3',
+      iconColor: '#d8b35b',
+    },
+  },
 }
 
 export default config
