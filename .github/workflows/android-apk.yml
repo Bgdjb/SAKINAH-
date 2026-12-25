@@ -173,7 +173,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: SAKINAH-Android-debug
+          name: SAKINAH-Android
           path: SAKINAH.apk
           if-no-files-found: error
           retention-days: 14
