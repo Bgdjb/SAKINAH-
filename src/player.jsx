@@ -61,7 +61,7 @@ export function PlayerProvider({ children }) {
           if (gid && rec?.islamic) {
             a.src = ayahUrl(rec, gid)
             a.play().catch(() => {})
-            setSt((prev) => ({ ...prev, ayah: nextA, playing: true, loading: true, current: 0 }))
+            setSt((prev) => ({ ...prev, ayah: nextA, playing: true, loading: true, current: 0, repeatRemaining: Math.max(1, Number(storeRef.current.ayahRepeatCount) || 1) }))
             return
           }
         }
