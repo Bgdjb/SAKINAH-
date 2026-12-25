@@ -42,6 +42,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Render high-resolution vector app icon
+        run: convert -background none public/icon.svg -resize 1024x1024 public/icon.png
+
       - name: Build web app for Android WebView
         run: npm run build
         env:
@@ -152,7 +155,9 @@ jobs:
 
       - name: Read app version
         id: app-version
-        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+        run: |
+          VERSION=$(node -e 'process.stdout.write(require("./package.json").version)')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Publish versioned GitHub release
         if: ${{ env.HAS_RELEASE_SIGNING == 'true' }}
