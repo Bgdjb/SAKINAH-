@@ -8,6 +8,7 @@ import Icon from '../components/Icon.jsx'
 import { PageHead } from './Azkar.jsx'
 import SupportCard from '../components/SupportCard.jsx'
 import { BASE_URL } from '../lib/data.js'
+import ChoiceMenu from '../components/ChoiceMenu.jsx'
 
 export default function Settings() {
   const { settings, set } = useStore()
@@ -32,12 +33,19 @@ export default function Settings() {
     setBusy(true); setMsg('')
     try {
       const c = await getCoords()
-      const r = await reverseGeocode(c.lat, c.lon)
-      set({ lat: c.lat, lon: c.lon, city: r.city || settings.city, country: r.country || settings.country })
-      setCity(r.city || settings.city); setCountry(r.country || settings.country)
-      setMsg('✓ حُدّث الموقع تلقائيًا')
-    } catch {
-      setMsg('تعذّر تحديد الموقع. اسمح للتطبيق باستخدام الموقع من إعدادات أندرويد ثم جرّب مرة أخرى.')
+      let place = null
+      try { place = await reverseGeocode(c.lat, c.lon) } catch {}
+      const nextCity = place?.city || settings.city || 'موقعي الحالي'
+      const nextCountry = place?.country || settings.country || 'مصر'
+      set({ lat: c.lat, lon: c.lon, city: nextCity, country: nextCountry })
+      setCity(nextCity); setCountry(nextCountry)
+      setMsg(place?.city ? '✓ تم تحديد موقعك وحفظه تلقائيًا' : '✓ تم تحديد إحداثيات GPS. اسم المدينة لم يتوفر دون اتصال.')
+    } catch (error) {
+      const detail = String(error?.message || '')
+      setMsg(detail.includes('location-permission-denied') ? 'إذن الموقع مرفوض. اسمح لـ SAKINAH بالموقع من إعدادات أندرويد.'
+        : detail.includes('location-services-disabled') ? 'خدمة الموقع في الهاتف مغلقة. شغّل GPS من إعدادات الهاتف.'
+        : detail.includes('location-timeout') ? 'لم يصل GPS إلى موقعك بعد. جرّب قرب نافذة أو في مكان مفتوح.'
+        : 'تعذّر قراءة GPS. تأكد من تشغيل الموقع ومنح التطبيق إذن الموقع الدقيق ثم أعد المحاولة.')
     } finally {
       setBusy(false)
       setTimeout(() => setMsg(''), 3000)
@@ -46,10 +54,11 @@ export default function Settings() {
 
   const toggleTheme = () => set({ theme: settings.theme === 'dark' ? 'light' : 'dark' })
 
-  const reset = () => {
-    if (confirm('هل تريد إعادة ضبط كل إعدادات التطبيق؟')) {
-      localStorage.clear()
-      location.reload()
+  const resetAppearance = () => {
+    if (confirm('إعادة المظهر والألوان والخلفية إلى الشكل الأصلي؟ لن يتم حذف القرآن أو العلامات أو آخر قراءة أو أي بيانات أخرى.')) {
+      set({ theme: 'dark', accent: 'green', accentCustom: '', goldCustom: '',
+        backgroundCustom: '', wallpaper: 'ornate', mushafStyle: 'madani', mushafPageSound: true })
+      setMsg('✓ تمت استعادة المظهر الأصلي دون حذف بياناتك')
     }
   }
 
@@ -92,10 +101,9 @@ export default function Settings() {
           </b>
           <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>
             طريقة الحساب
-            <select className="input" style={{ marginTop: 6 }} value={settings.method}
-              onChange={(e) => set({ method: Number(e.target.value) })}>
-              {METHODS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-            </select>
+            <ChoiceMenu label="طريقة حساب الصلاة" value={settings.method}
+              onChange={(value) => set({ method: Number(value) })}
+              options={METHODS.map((m) => ({ value: m.id, label: m.name }))} />
           </label>
           <div style={{ display: 'flex', gap: 10, marginTop: 14, alignItems: 'center', flexWrap: 'wrap' }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>مذهب العصر:</span>
@@ -114,11 +122,9 @@ export default function Settings() {
           <b style={{ fontSize: 15.5, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
             <Icon name="mic" size={18} style={{ color: 'var(--gold)' }} /> القارئ المفضل (٤٠ قارئًا)
           </b>
-          <select className="input" value={settings.reciterId} onChange={(e) => player.setReciter(Number(e.target.value))}>
-            {player.reciters.map((r) => (
-              <option key={r.id} value={r.id}>{r.nameAr}{r.islamic ? ' ★' : ''}</option>
-            ))}
-          </select>
+          <ChoiceMenu label="اختيار القارئ" value={settings.reciterId}
+            onChange={(value) => player.setReciter(Number(value))}
+            options={player.reciters.map((r) => ({ value: r.id, label: r.nameAr + (r.islamic ? ' ★' : '') }))} />
           <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 8 }}>
             ★ = يدعم الاستماع آية آية مع تحديد الآية المسموعة. يمكنك تغييره أيضًا من داخل المصحف.
           </div>
@@ -197,6 +203,26 @@ export default function Settings() {
                   {label}
                 </button>
               ))}
+            </div>
+          </div>
+
+          <div style={{ marginTop: 16 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 800, marginBottom: 9 }}>خلفية التطبيق</div>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+              <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, fontWeight: 700 }}>
+                لون الخلفية
+                <input type="color" value={settings.backgroundCustom || (settings.theme === 'dark' ? '#0a1410' : '#f5efe2')}
+                  onChange={(e) => set({ backgroundCustom: e.target.value })}
+                  style={{ width: 58, height: 42, border: '1px solid var(--border)', borderRadius: 10, padding: 2, background: 'var(--surface)' }} />
+              </label>
+              <button className={'btn ' + ((settings.wallpaper || 'ornate') === 'ornate' ? 'btn-gold' : '')}
+                onClick={() => set({ wallpaper: 'ornate' })}>زخارف إسلامية</button>
+              <button className={'btn ' + (settings.wallpaper === 'minimal' ? 'btn-gold' : '')}
+                onClick={() => set({ wallpaper: 'minimal' })}>هادئة</button>
+              <button className={'btn ' + (settings.wallpaper === 'stars' ? 'btn-gold' : '')}
+                onClick={() => set({ wallpaper: 'stars' })}>نجوم</button>
+              <button className={'btn ' + (settings.wallpaper === 'none' ? 'btn-gold' : '')}
+                onClick={() => set({ wallpaper: 'none' })}>بدون زخرفة</button>
             </div>
           </div>
 
@@ -279,8 +305,8 @@ export default function Settings() {
             ديني مرفق بمصدره.
             <br />المواقيت: Aladhan API · المساجد: OpenStreetMap · المصحف والتفسير: مصادر موثوقة مفتوحة.
           </div>
-          <button className="btn" style={{ marginTop: 14, color: 'var(--danger)' }} onClick={reset}>
-            <Icon name="refresh" size={15} /> إعادة ضبط التطبيق
+          <button className="btn" style={{ marginTop: 14 }} onClick={resetAppearance}>
+            <Icon name="refresh" size={15} /> إعادة ضبط المظهر فقط
           </button>
         </div>
       </div>
