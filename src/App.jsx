@@ -99,7 +99,7 @@ function AdhanEngine() {
     const syncNativeReminders = async () => {
       try {
         const pending = await LocalNotifications.getPending()
-        const old = (pending.notifications || []).filter((n) => n.id >= 410000 && n.id < 420000)
+        const old = (pending.notifications || []).filter((n) => n.id >= 400000 && n.id < 420000)
         if (old.length) await LocalNotifications.cancel({ notifications: old.map((n) => ({ id: n.id })) })
         if (!settings.autoAdhan || !prayer.times || Capacitor.isNativePlatform()) return
         const permission = await LocalNotifications.checkPermissions()
@@ -124,7 +124,7 @@ function AdhanEngine() {
               const [hour, minute] = String(day.times[prayerItem.key]).split(':').map(Number)
               const at = new Date(period.year, period.month - 1, day.day, hour, minute, 0, 0)
               if (at <= now) continue
-              const id = 410000 + period.month * 1000 + day.day * 10 + i
+              const id = 400000 + period.month * 1000 + day.day * 10 + i
               notices.push({
                 id, title: `حان وقت صلاة ${prayerItem.ar}`,
                 body: 'SAKINAH — تذكير بموعد الصلاة',
@@ -140,7 +140,11 @@ function AdhanEngine() {
       }
     }
     syncNativeReminders()
-    return () => { cancelled = true }
+    let appListener
+    CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) syncNativeReminders()
+    }).then((handle) => { appListener = handle }).catch(() => {})
+    return () => { cancelled = true; appListener?.remove() }
   }, [settings.autoAdhan, settings.lat, settings.lon, settings.city, settings.country, settings.method, settings.school, prayer.times])
 
   const close = () => {
