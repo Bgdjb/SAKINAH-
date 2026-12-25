@@ -58,7 +58,7 @@ const NAV_GROUPS = [
       { to: '/virtues', icon: 'shield', label: 'الفضائل والأحاديث' },
       { to: '/hadith', icon: 'hadith', label: 'الحديث الصحيح' },
       { to: '/fatwa', icon: 'fatwa', label: 'الفتاوى' },
-      { to: '/assistant', icon: 'spark', label: 'اسأل سكينة' },
+      { to: '/assistant', icon: 'spark', label: 'اسأل SAKINAH' },
     ],
   },
   {
@@ -356,7 +356,7 @@ function Shell() {
         <div className="brand">
           <img className="brand-logo" src={BASE_URL + 'icon.png'} alt="SAKINAH" style={{ objectFit: 'cover' }} />
           <div>
-            <div className="brand-name h-ornate">Sakinah</div>
+            <div className="brand-name h-ornate">SAKINAH</div>
             <div className="brand-sub">Your Islamic Companion</div>
           </div>
         </div>
